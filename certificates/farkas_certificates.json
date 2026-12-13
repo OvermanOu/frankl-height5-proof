@@ -1,0 +1,3049 @@
+{
+  "certificate_count": 20,
+  "pillar1_origin_constants": [
+    3,
+    2,
+    6,
+    4,
+    6,
+    6,
+    12,
+    28,
+    14,
+    60,
+    108
+  ],
+  "pillar2_k6_origin_constants": [
+    6,
+    54,
+    52,
+    6,
+    36,
+    50,
+    48
+  ],
+  "pillar2_k5_origin_constants": [
+    5,
+    120
+  ],
+  "structurally_bound_farkas_certificates": [
+    {
+      "certificate_id": "p1_01_n32a",
+      "theorem_reference": "Lemma 1.2 (N32a: D_q* = empty, w >= r+1)",
+      "origin_constant": 3,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "s",
+          "base": 1,
+          "shifted_symbol": "d_s"
+        }
+      ],
+      "term_count": 5,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "g*k - g - k*t - sdel + 2*t - w"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-r + sdq + w - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-g*s + r*s - s + sdel - sdq"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k - 2",
+          "expression": "-g + t - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "s - 1",
+          "expression": "g - r - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "d_k + 2*d_s + 3"
+    },
+    {
+      "certificate_id": "p1_02_ft",
+      "theorem_reference": "Lemma 1.3(1) (s_ft: min-g nonfull pair is all_FT)",
+      "origin_constant": 2,
+      "nonneg_vars": [
+        "sd"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        }
+      ],
+      "term_count": 7,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "g*k - g - k*t - sd + 2*t - w"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-r + w - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "r - s0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-g - hpz + t - 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "-gpz + hpz + s0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-g + gpz"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k - 3",
+          "expression": "-g + t - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "d_k + sd + 2"
+    },
+    {
+      "certificate_id": "p1_03_sm1_00_ge2",
+      "theorem_reference": "Lemma 1.3(2) (s_m1 EQ with s0 >= 2)",
+      "origin_constant": 6,
+      "nonneg_vars": [
+        "bw0",
+        "bws",
+        "ds",
+        "sd_rem",
+        "a0_0",
+        "a0_1",
+        "a0_rem",
+        "as_0",
+        "as_1",
+        "as_rem",
+        "x11_0",
+        "x11_1",
+        "x11_rem",
+        "h00_0",
+        "h00_1",
+        "h00_rem",
+        "s0",
+        "ss"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 9,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "-a0_0 - a0_1 - a0_rem - bw0 - g - n + s0 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "-as_0 - as_1 - as_rem - bws - ds - g - n + ss + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_0 + as_0 + g + h00_0 - t - x11_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_1 + as_1 + g + h00_1 - t - x11_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "h00_0"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "h00_1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "s0 - ss"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "r - s0 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "a0_rem + as_rem + bw0 + bws + 2*d_k + ds + x11_0 + x11_1 + 6"
+    },
+    {
+      "certificate_id": "p1_04_sm1_00_le1",
+      "theorem_reference": "Lemma 1.3(2) (s_m1 EQ with s0 <= 1)",
+      "origin_constant": 4,
+      "nonneg_vars": [
+        "bw0",
+        "bws",
+        "ds",
+        "sd_rem",
+        "a0_0",
+        "a0_1",
+        "a0_rem",
+        "as_0",
+        "as_1",
+        "as_rem",
+        "x11_0",
+        "x11_1",
+        "x11_rem",
+        "h00_0",
+        "h00_1",
+        "h00_rem",
+        "s0",
+        "ss"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 9,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "-a0_0 - a0_1 - a0_rem - bw0 - g - n + s0 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "-as_0 - as_1 - as_rem - bws - ds - g - n + ss + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_0 + as_0 + g + h00_0 - t - x11_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_1 + as_1 + g + h00_1 - t - x11_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "s0 - ss"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - s0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_0 + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_1 + r - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "a0_rem + as_rem + bw0 + bws + 2*d_k + ds + x11_0 + x11_1 + 4"
+    },
+    {
+      "certificate_id": "p1_05_sm1_01",
+      "theorem_reference": "Lemma 1.3(2) (s_m1 branch (b12=0, b21=1))",
+      "origin_constant": 6,
+      "nonneg_vars": [
+        "bw0",
+        "bws",
+        "ds",
+        "sd_rem",
+        "a0_0",
+        "a0_1",
+        "a0_rem",
+        "as_0",
+        "as_1",
+        "as_rem",
+        "x11_0",
+        "x11_1",
+        "x11_rem",
+        "h00_0",
+        "h00_1",
+        "h00_rem",
+        "s0",
+        "ss"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 10,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k - 2",
+          "expression": "-a0_0 - a0_1 - a0_rem - bw0 - g - n + s0 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "-as_0 - as_1 - as_rem - bws - ds - g - n + ss + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_0 + as_0 + g + h00_0 - t - x11_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_1 + as_1 + g + h00_1 - t - x11_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_rem + as_rem + g*k - 2*g + h00_rem - k*t + k - sd_rem + 2*t - x11_rem - 2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "as_rem - h00_rem + k*r - k*s0 - 2*r + 2*s0 - x11_rem"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_0 + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_1 + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - ss"
+        }
+      ],
+      "expanded_neg_comb_shifted": "a0_0*d_k + a0_1*d_k + a0_rem*d_k + as_0 + as_1 + bw0*d_k + bw0 + 2*bws + d_k**2 + 5*d_k + 2*ds + sd_rem + x11_0 + x11_1 + 2*x11_rem + 6"
+    },
+    {
+      "certificate_id": "p1_06_sm1_10",
+      "theorem_reference": "Lemma 1.3(2) (s_m1 branch (b12=1, b21=0))",
+      "origin_constant": 6,
+      "nonneg_vars": [
+        "bw0",
+        "bws",
+        "ds",
+        "sd_rem",
+        "a0_0",
+        "a0_1",
+        "a0_rem",
+        "as_0",
+        "as_1",
+        "as_rem",
+        "x11_0",
+        "x11_1",
+        "x11_rem",
+        "h00_0",
+        "h00_1",
+        "h00_rem",
+        "s0",
+        "ss"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 10,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "-a0_0 - a0_1 - a0_rem - bw0 - g - n + s0 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k - 2",
+          "expression": "-as_0 - as_1 - as_rem - bws - ds - g - n + ss + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_0 + as_0 + g + h00_0 - t - x11_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_1 + as_1 + g + h00_1 - t - x11_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "a0_rem + as_rem + g*k - 2*g + h00_rem - k*t + k - sd_rem + 2*t - x11_rem - 2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "a0_rem - h00_rem + k*r - k*ss - 2*r + 2*ss - x11_rem"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_0 + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "-h00_1 + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - s0"
+        }
+      ],
+      "expanded_neg_comb_shifted": "a0_0 + a0_1 + as_0*d_k + as_1*d_k + as_rem*d_k + 2*bw0 + bws*d_k + bws + d_k**2 + d_k*ds + 5*d_k + ds + sd_rem + x11_0 + x11_1 + 2*x11_rem + 6"
+    },
+    {
+      "certificate_id": "p1_07_sm1_11",
+      "theorem_reference": "Lemma 1.3(2) (s_m1 branch (b12=1, b21=1))",
+      "origin_constant": 12,
+      "nonneg_vars": [
+        "bw0",
+        "bws",
+        "ds",
+        "sd_rem",
+        "a0_0",
+        "a0_1",
+        "a0_rem",
+        "as_0",
+        "as_1",
+        "as_rem",
+        "x11_0",
+        "x11_1",
+        "x11_rem",
+        "h00_0",
+        "h00_1",
+        "h00_rem",
+        "s0",
+        "ss"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 3,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 12,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-a0_0 - a0_1 - a0_rem - bw0 - g - n + s0 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-as_0 - as_1 - as_rem - bws - ds - g - n + ss + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "a0_0 + as_0 + g + h00_0 - t - x11_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "a0_1 + as_1 + g + h00_1 - t - x11_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "a0_rem + as_rem + g*k - 2*g + h00_rem - k*t + k - sd_rem + 2*t - x11_rem - 2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2*k",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "as_0 - h00_0 + r - s0 - x11_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "as_1 - h00_1 + r - s0 - x11_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "as_rem - h00_rem + k*r - k*s0 - 2*r + 2*s0 - x11_rem"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "a0_0 - h00_0 + r - ss - x11_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "a0_1 - h00_1 + r - ss - x11_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "a0_rem - h00_rem + k*r - k*ss - 2*r + 2*ss - x11_rem"
+        }
+      ],
+      "expanded_neg_comb_shifted": "a0_0*d_k + a0_1*d_k + a0_rem*d_k + as_0*d_k + as_1*d_k + as_rem*d_k + bw0*d_k + 3*bw0 + bws*d_k + 3*bws + 2*d_k**2 + d_k*ds + 10*d_k + 3*ds + 2*sd_rem + 4*x11_0 + 4*x11_1 + 4*x11_rem + 12"
+    },
+    {
+      "certificate_id": "p1_08_sind_11",
+      "theorem_reference": "Lemma 1.4 (s_ind branch (b12=1, b21=1), k >= 4)",
+      "origin_constant": 28,
+      "nonneg_vars": [
+        "M1",
+        "s1",
+        "s2",
+        "bw1",
+        "bw2",
+        "sum_dp",
+        "err2",
+        "sa1",
+        "sa2",
+        "sx11",
+        "sh00"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 4,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "L",
+          "base": 1,
+          "shifted_symbol": "d_L"
+        },
+        {
+          "symbol": "d1",
+          "base": 1,
+          "shifted_symbol": "d_d1"
+        },
+        {
+          "symbol": "d2",
+          "base": 1,
+          "shifted_symbol": "d_d2"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 10,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-bw1 - d1 - g - n + s1 - sa1 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-bw2 - d2 + err2 - g - n + s2 - sa2 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "g*k - k*t + k + sa1 + sa2 + sh00 - sum_dp - sx11"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2*k",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "M1*k - k*s1 + k + sa2 - sh00 - sx11"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "k*r - k*s2 + sa1 - sh00 - sx11"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "-L - M1 + r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "L - err2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "d1 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "d2 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "bw1*d_k + 4*bw1 + bw2*d_k + 4*bw2 + 2*d_k**2 + d_k*sa1 + d_k*sa2 + 15*d_k + sa1 + sa2 + 2*sum_dp + 4*sx11 + 28"
+    },
+    {
+      "certificate_id": "p1_09_sind_01",
+      "theorem_reference": "Lemma 1.4 (s_ind branch (b12=0, b21=1), k >= 4)",
+      "origin_constant": 14,
+      "nonneg_vars": [
+        "M1",
+        "s2",
+        "bw1",
+        "bw2",
+        "sum_dp",
+        "err2",
+        "sa1",
+        "sa2",
+        "sx11",
+        "sh00"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 4,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "L",
+          "base": 1,
+          "shifted_symbol": "d_L"
+        },
+        {
+          "symbol": "s1",
+          "base": 1,
+          "shifted_symbol": "d_s1"
+        },
+        {
+          "symbol": "d1",
+          "base": 1,
+          "shifted_symbol": "d_d1"
+        },
+        {
+          "symbol": "d2",
+          "base": 1,
+          "shifted_symbol": "d_d2"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 10,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k - 2",
+          "expression": "-bw1 - d1 - g - n + s1 - sa1 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2",
+          "expression": "-bw2 - d2 + err2 - g - n + s2 - sa2 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "1",
+          "expression": "g*k - k*t + k + sa1 + sa2 + sh00 - sum_dp - sx11"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "M1*k - k*s1 + k + sa2 - sh00 - sx11"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "-L - M1 + r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "L - err2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - s2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k - 2",
+          "expression": "d1 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "d2 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "bw1*d_k + 2*bw1 + 2*bw2 + d_L*d_k + 2*d_L + d_k**2 + d_k*sa1 + 8*d_k + 2*d_s1 + sa1 + sum_dp + 2*sx11 + 14"
+    },
+    {
+      "certificate_id": "p1_10_sind_10_disj1",
+      "theorem_reference": "Lemma 1.4 (s_ind branch (b12=1, b21=0) disjunct 1, k >= 4)",
+      "origin_constant": 60,
+      "nonneg_vars": [
+        "M1",
+        "s1",
+        "s2",
+        "bw1",
+        "bw2",
+        "sum_dp",
+        "err2",
+        "sa1",
+        "sa2",
+        "sx11",
+        "sh00"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 4,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "L",
+          "base": 1,
+          "shifted_symbol": "d_L"
+        },
+        {
+          "symbol": "d1",
+          "base": 1,
+          "shifted_symbol": "d_d1"
+        },
+        {
+          "symbol": "d2",
+          "base": 1,
+          "shifted_symbol": "d_d2"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 10,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k**2 - k",
+          "expression": "-bw1 - d1 - g - n + s1 - sa1 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "-bw2 - d2 + err2 - g - n + s2 - sa2 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k",
+          "expression": "g*k - k*t + k + sa1 + sa2 + sh00 - sum_dp - sx11"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "k**2",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "k*r - k*s2 + sa1 - sh00 - sx11"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k - 1",
+          "expression": "-L*k + k*r - sh00"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "L - err2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k**2 - k",
+          "expression": "1 - s1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k**2 - k",
+          "expression": "d1 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k",
+          "expression": "d2 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "bw1*d_k**2 + 7*bw1*d_k + 12*bw1 + bw2*d_k + 4*bw2 + d_L*d_k**2 + 6*d_L*d_k + 8*d_L + d_k**3 + d_k**2*sa1 + 12*d_k**2 + 6*d_k*sa1 + d_k*sum_dp + d_k*sx11 + 47*d_k + 7*sa1 + 4*sum_dp + 5*sx11 + 60"
+    },
+    {
+      "certificate_id": "p1_11_sind_10_disj2",
+      "theorem_reference": "Lemma 1.4 (s_ind branch (b12=1, b21=0) disjunct 2, k >= 4)",
+      "origin_constant": 108,
+      "nonneg_vars": [
+        "M1",
+        "s1",
+        "s2",
+        "bw1",
+        "bw2",
+        "sum_dp",
+        "err2",
+        "sa1",
+        "sa2",
+        "sx11",
+        "sh00"
+      ],
+      "shifts": [
+        {
+          "symbol": "k",
+          "base": 4,
+          "shifted_symbol": "d_k"
+        },
+        {
+          "symbol": "L",
+          "base": 1,
+          "shifted_symbol": "d_L"
+        },
+        {
+          "symbol": "d1",
+          "base": 1,
+          "shifted_symbol": "d_d1"
+        },
+        {
+          "symbol": "d2",
+          "base": 1,
+          "shifted_symbol": "d_d2"
+        },
+        {
+          "symbol": "r",
+          "base": 2,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 12,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "k**2 - k",
+          "expression": "-bw1 - d1 - g - n + s1 - sa1 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2*k",
+          "expression": "-bw2 - d2 + err2 - g - n + s2 - sa2 + t"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2*k",
+          "expression": "g*k - k*t + k + sa1 + sa2 + sh00 - sum_dp - sx11"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "2*k**2",
+          "expression": "-k + n - r"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "k*r - k*s2 + sa1 - sh00 - sx11"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k - 1",
+          "expression": "A0*k + k*r + k - 2*sh00"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-k**2 + k",
+          "expression": "A0 + g + n - s1 - t + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2*k",
+          "expression": "L - err2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2*k",
+          "expression": "-L + r - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2*k**2 - 2*k",
+          "expression": "1 - s1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "k**2 - k",
+          "expression": "d1 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2*k",
+          "expression": "d2 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "bw1*d_k**2 + 7*bw1*d_k + 12*bw1 + 2*bw2*d_k + 8*bw2 + 2*d_k**3 + d_k**2*d_r + d_k**2*sa1 + 23*d_k**2 + 5*d_k*d_r + 5*d_k*sa1 + 2*d_k*sum_dp + 2*d_k*sx11 + 87*d_k + 4*d_r + 2*sa1 + 8*sum_dp + 10*sx11 + 108"
+    },
+    {
+      "certificate_id": "p2_01_k6_case0_r0",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 0: r' = 0)",
+      "origin_constant": 6,
+      "nonneg_vars": [],
+      "shifts": [],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "zf6_63 - 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-6",
+          "expression": "zf6_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_4"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_8"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_16"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_32"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_3"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_5"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_6"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_12"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_17"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_18"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_20"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_24"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_33"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_34"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_36"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_40"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "6"
+    },
+    {
+      "certificate_id": "p2_02_k6_case1_z0_ge2",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 1: r' >= 1, z0 >= 2)",
+      "origin_constant": 54,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "rp - zf6_0 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_32"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_3"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_6"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_10"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_12"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_17"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_18"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_20"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_24"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_33"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_34"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_36"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_40"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "54"
+    },
+    {
+      "certificate_id": "p2_03_k6_case2_zwt1_ge2",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 2: r' >= 1, z0 <= 1, z_{0} >= 2)",
+      "origin_constant": 52,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "1 - zf6_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "rp - zf6_1 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_32"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_3"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_6"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_10"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_12"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_17"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_18"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_20"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_24"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_33"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_34"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_36"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_40"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "2*d_rp + 52"
+    },
+    {
+      "certificate_id": "p2_04_k6_case3_match0",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 3: r' >= 1, heavy matching |M| = 0)",
+      "origin_constant": 6,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "1 - zf6_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_4"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_8"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_16"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_32"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_3"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_5"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_6"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_12"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_17"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_18"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_20"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_24"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_33"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_34"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_36"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_40"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "6*d_rp + 6"
+    },
+    {
+      "certificate_id": "p2_05_k6_case4_match1",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 4: r' >= 1, heavy matching |M| = 1)",
+      "origin_constant": 36,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "1 - zf6_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "1 - zf6_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_32"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_3 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_6"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_12"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_17"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_18"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_20"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_24"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_33"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_34"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_36"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_40"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "4*d_rp + 36"
+    },
+    {
+      "certificate_id": "p2_06_k6_case5_match2",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 5: r' >= 1, heavy matching |M| = 2)",
+      "origin_constant": 50,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "1 - zf6_0"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_32"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_3 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_6"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_12 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_17"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_18"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_20"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_24"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_33"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_34"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_36"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_40"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "1 - zf6_48"
+        }
+      ],
+      "expanded_neg_comb_shifted": "2*d_rp + 50"
+    },
+    {
+      "certificate_id": "p2_07_k6_case6_match3",
+      "theorem_reference": "Lemma 2.1 (|K| >= 6, Case 6: r' >= 1, heavy matching |M| = 3)",
+      "origin_constant": 48,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "rp",
+          "base": 1,
+          "shifted_symbol": "d_rp"
+        }
+      ],
+      "term_count": 45,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-6*zf6_0 - 4*zf6_1 - 2*zf6_10 - 2*zf6_12 + 2*zf6_15 - 4*zf6_16 - 2*zf6_17 - 2*zf6_18 - 4*zf6_2 - 2*zf6_20 + 2*zf6_23 - 2*zf6_24 + 2*zf6_27 + 2*zf6_29 - 2*zf6_3 + 2*zf6_30 + 4*zf6_31 - 4*zf6_32 - 2*zf6_33 - 2*zf6_34 - 2*zf6_36 + 2*zf6_39 - 4*zf6_4 - 2*zf6_40 + 2*zf6_43 + 2*zf6_45 + 2*zf6_46 + 4*zf6_47 - 2*zf6_48 - 2*zf6_5 + 2*zf6_51 + 2*zf6_53 + 2*zf6_54 + 4*zf6_55 + 2*zf6_57 + 2*zf6_58 + 4*zf6_59 - 2*zf6_6 + 2*zf6_60 + 4*zf6_61 + 4*zf6_62 + 6*zf6_63 - 4*zf6_8 - 2*zf6_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_39 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_43 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_45 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_46 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_51 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_53 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_54 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_57 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_58 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "zf6_60 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_31 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_47 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_55 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_59 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_61 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "zf6_62 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "-rp + zf6_63 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "6",
+          "expression": "1 - zf6_0"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-4",
+          "expression": "zf6_32"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_3 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_6"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_12 + 1"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_17"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_18"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_20"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_24"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_33"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_34"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_36"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-2",
+          "expression": "zf6_40"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "2",
+          "expression": "rp - zf6_48 + 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "48"
+    },
+    {
+      "certificate_id": "p2_08_k5_case2a_r0",
+      "theorem_reference": "Lemma 2.2 (|K| = 5, Case 2.A: r = 0)",
+      "origin_constant": 5,
+      "nonneg_vars": [],
+      "shifts": [],
+      "term_count": 33,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-5*zf5_0 - 3*zf5_1 - zf5_10 + zf5_11 - zf5_12 + zf5_13 + zf5_14 + 3*zf5_15 - 3*zf5_16 - zf5_17 - zf5_18 + zf5_19 - 3*zf5_2 - zf5_20 + zf5_21 + zf5_22 + 3*zf5_23 - zf5_24 + zf5_25 + zf5_26 + 3*zf5_27 + zf5_28 + 3*zf5_29 - zf5_3 + 3*zf5_30 + 5*zf5_31 - 3*zf5_4 - zf5_5 - zf5_6 + zf5_7 - 3*zf5_8 - zf5_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-5",
+          "expression": "zf5_0"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "1 - zf5_1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "1 - zf5_2"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "1 - zf5_4"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "1 - zf5_8"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "1 - zf5_16"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_3"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_5"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_6"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_10"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_12"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_17"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_18"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_20"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "1 - zf5_24"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_7 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_11 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_13 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_14 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_19 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_21 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_22 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_25 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_26 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "1",
+          "expression": "zf5_28 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "zf5_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "zf5_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "zf5_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "zf5_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "3",
+          "expression": "zf5_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "5",
+          "expression": "zf5_31 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "5"
+    },
+    {
+      "certificate_id": "p2_09_k5_case2b_zwt1_ge2",
+      "theorem_reference": "Lemma 2.2 (|K| = 5, Case 2.B: r >= 1, z_{0} >= 2)",
+      "origin_constant": 120,
+      "nonneg_vars": [],
+      "shifts": [
+        {
+          "symbol": "r",
+          "base": 1,
+          "shifted_symbol": "d_r"
+        }
+      ],
+      "term_count": 26,
+      "terms": [
+        {
+          "kind": "eq",
+          "multiplier": "-1",
+          "expression": "-32*zf5_0 - 24*zf5_1 - 4*zf5_10 + 4*zf5_11 - 4*zf5_12 + 4*zf5_13 + 10*zf5_14 + 18*zf5_15 - 18*zf5_16 - 10*zf5_17 - 4*zf5_18 + 4*zf5_19 - 18*zf5_2 - 4*zf5_20 + 4*zf5_21 + 10*zf5_22 + 18*zf5_23 - 4*zf5_24 + 4*zf5_25 + 10*zf5_26 + 18*zf5_27 + 10*zf5_28 + 18*zf5_29 - 10*zf5_3 + 24*zf5_30 + 32*zf5_31 - 18*zf5_4 - 10*zf5_5 - 4*zf5_6 + 4*zf5_7 - 18*zf5_8 - 10*zf5_9"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "32",
+          "expression": "1 - zf5_0"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-18",
+          "expression": "zf5_2"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-18",
+          "expression": "zf5_4"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-18",
+          "expression": "zf5_8"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-18",
+          "expression": "zf5_16"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-10",
+          "expression": "zf5_3"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-10",
+          "expression": "zf5_5"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-10",
+          "expression": "zf5_9"
+        },
+        {
+          "kind": "eq",
+          "multiplier": "-10",
+          "expression": "zf5_17"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_6 + zf5_7 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_10 + zf5_11 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_12 + zf5_13 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_18 + zf5_19 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_20 + zf5_21 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "4",
+          "expression": "r - zf5_1 - zf5_24 + zf5_25 + 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "10",
+          "expression": "zf5_14 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "10",
+          "expression": "zf5_22 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "10",
+          "expression": "zf5_26 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "10",
+          "expression": "zf5_28 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "18",
+          "expression": "zf5_15 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "18",
+          "expression": "zf5_23 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "18",
+          "expression": "zf5_27 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "18",
+          "expression": "zf5_29 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "24",
+          "expression": "zf5_30 - 1"
+        },
+        {
+          "kind": "ge",
+          "multiplier": "32",
+          "expression": "-r + zf5_31 - 1"
+        }
+      ],
+      "expanded_neg_comb_shifted": "8*d_r + 120"
+    }
+  ],
+  "exact_sympy_identities": {
+    "lemma_2_2_case_2c_sandwich": {
+      "overlap_pair_count": 30,
+      "identity": "6*sum(bal5) - (30*(1-zf5_0) + 18*sum(1-zf5_wt1) + 3*sum(zf5_wt3-1) + 18*sum(zf5_wt4-1) + 30*(zf5_31-r-1) + sum_30_n20a) == 0",
+      "forced_edge_relation": "2*z_e == r + 2 (eliminating all odd r >= 1), t == 3*r + 16"
+    },
+    "lemma_2_2_even_r_polynomial_r_eq_2_plus_u": {
+      "expression": "27*4*M(r)*(M(r)-r) - 16*r^3 at r = 2 + u",
+      "descending_u_coeffs": [
+        27,
+        38,
+        552,
+        348,
+        3652
+      ],
+      "all_positive": true
+    },
+    "pillar3_r_ge_30_polynomials_r_eq_30_plus_u": {
+      "c2_d": "16*r*(r - 2)",
+      "d2_c1_da2": -128,
+      "c0_lb_descending_u_coeffs": [
+        27,
+        2336,
+        67896,
+        682560,
+        572400
+      ],
+      "c1_at_a_eq_1_descending_u_coeffs": [
+        8,
+        616,
+        15456,
+        125280
+      ],
+      "c1_at_a_eq_r_descending_u_coeffs": [
+        8,
+        584,
+        13568,
+        97440
+      ]
+    }
+  }
+}

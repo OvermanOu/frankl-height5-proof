@@ -1,0 +1,802 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[margin=1.0in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,
+            linkcolor=MidnightBlue,
+            citecolor=MidnightBlue,
+            urlcolor=MidnightBlue,
+            pdfauthor={Overman Ou},
+            pdftitle={Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five},
+            pdfsubject={Union-closed sets conjecture at poset height five},
+            pdfkeywords={union-closed sets conjecture, Frankl's conjecture, poset height, minimal counterexample, critical join-cover, Farkas certificate, formal verification}]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Ccal}{\mathcal{C}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Hh}{\mathcal{H}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\disj}{\mathbin{\dot\cup}}
+\newcommand{\bigdisj}{\mathop{\dot\bigcup}}
+\newcommand{\err}{\mathrm{err}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\title[Frankl's Conjecture at Height Five]
+{Frankl's Union-Closed Sets Conjecture for Families\\
+of Height at Most Five}
+
+\author{Overman Ou}
+\address{Independent Researcher}
+\email{ad110158@gmail.com}
+\date{December 2026}
+
+\subjclass[2020]{Primary 05D05; Secondary 06A07, 06A12, 68V15}
+\keywords{union-closed sets conjecture, Frankl's conjecture, bounded height, minimal counterexample, critical join-cover, Farkas certificate, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $H(\F)$ denote the largest number of members in a strict inclusion chain of a finite union-closed family $\F$.  In the empty-set-free normalization ($\varnothing \notin \F$), Frankl's union-closed sets conjecture asserts that some element of $U := \bigcup \F$ belongs to strictly more than $\abs{\F}/2$ members.  Building upon Tian's structural theory of height-four and height-five minimal counterexamples (\texttt{arXiv:2608.25147}), we prove unconditionally that no empty-set-free counterexample of height at most five exists for any universe size $n = \abs{U}$ and any family size $\abs{\F}$.  Consequently, every finite nontrivial union-closed family $\A$ with $\varnothing \in \A$ and $H(\A) \le 6$ contains an element in at least $\abs{\A}/2$ members.
+
+The proof proceeds by eliminating every conceivable $5$-minimal counterexample across four self-contained pillars, using strictly discrete $0$-$1$, intersection-closed, linear-hypergraph, and algebraic methods without continuous weight relaxations:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Nonfull extinction (all $n, t$):} A global induction along a frequency-ordered prefix proves that no $5$-minimal counterexample admits a nonfull critical pair, forcing every critical pair to be Full-Top ($T_{xy} = U \setminus \set{x,y}$).  The algebraic steps are certified by $11$ structurally bound SymPy Farkas identities shared single-source with Z3 \texttt{QF\_NIA}.
+\item \emph{Large critical set extinction ($\abs{K} \ge 5$, all $n, t$):} All-Pairs Full-Top families with $\abs{K} \ge 6$ or $\abs{K} = 5$ are excluded across all $r = n - \abs{K} \ge 0$ via exhaustive structurally bound SymPy Farkas identities ($7$ cases for $\abs{K} \ge 6$ and $3$ cases plus a $30$-pair sandwich identity and quartic closure for $\abs{K} = 5$), requiring no solver black-box trust.
+\item \emph{Asymptotic extinction ($r \ge 24$, $\abs{K} \in \set{3,4}$, all $t$):} A universal $r^2/16$ surplus law for height-$3$ intersection-closed fibers, a Cauchy--Schwarz linear-hypergraph bound on the top fiber driven by a self-contained proof that the critical join-cover number satisfies $\rho_c(\F) \ge 3$, and an exact zero-excess cancellation between weights $1$ and $3$ eliminate all $r \ge 24$.
+\item \emph{Two-orbit classification and finite closure ($r \le 23$):} All $\abs{K} = 4$ configurations without a $2K_2$ join-irreducible matching embed into two orbits (\texttt{K4\_Star} and \texttt{K4\_Triangle}).  Together with \texttt{K\_eq\_3}, all $68$ finite residual shards ($n \le 26$ or $n \le 27$) are proven infeasible across all $t$ deterministically by single-threaded OR-Tools CP-SAT and independently verified \texttt{UNSAT} in pure Z3 \texttt{QF\_LIA}, audited by $6$ model-invoking soundness controls.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $\F$ be a finite nonempty family of distinct finite sets that is \emph{union-closed}: $A, B \in \F \implies A \cup B \in \F$.  Write $U := \bigcup \F \in \F$ for its ground set, $n := \abs{U}$, and $f(x) := \abs{\F_x}$ for the frequency of $x \in U$, where $\F_x := \set{A \in \F : x \in A}$.  Frankl's union-closed sets conjecture (1979) states that whenever $\F$ contains at least one nonempty set, some element $x \in U$ satisfies $f(x) \ge \abs{\F}/2$.  Comprehensive background on partial results, lattice formulations, and small-parameter bounds may be found in Bruhn and Schaudt~\cite{BruhnSchaudt} and Poonen~\cite{Poonen}; recent breakthroughs via entropy bounds were initiated by Gilmer~\cite{Gilmer} and sharpened to $c_{\mathrm{UC}} \ge 0.38288525$ by Costa and Sadhu~\cite{CostaSadhu}.
+
+Following Tian~\cite{TianHeight,Tian2026}, we measure complexity by the vertex-count poset height
+\[
+H(\F) := \max\set{s : A_1 \subsetneq A_2 \subsetneq \cdots \subsetneq A_s,\ A_i \in \F},
+\]
+and normalize by removing $\varnothing$: every member of $\F$ is nonempty ($\varnothing \notin \F$), and Frankl's conjecture for $\F$ asserts the existence of $x \in U$ with \emph{strict majority} $f(x) > \abs{\F}/2$.  Adjoining $\varnothing$ gives $\F^+ := \F \cup \set{\varnothing}$ with $\abs{\F^+} = \abs{\F} + 1$ and $H(\F^+) = H(\F) + 1$, preserving every element frequency while converting $> \abs{\F}/2$ to $\ge \abs{\F^+}/2$.  As emphasized by Tian~\cite{Tian2026}, maintaining strict parity discipline in the empty-set-free convention avoids spurious one-unit errors between the double-avoidance count $N_{00} = \abs{\set{A \in \F : x, y \notin A}}$ and $N_{11} = \abs{\set{A \in \F : x, y \in A}}$.
+
+Using height-preserving reductions, Tian~\cite{TianHeight} proved Frankl's conjecture for $H(\F) \le 3$, Colbert~\cite{Colbert} established general chain-condition results up to height three, and Bouchard~\cite{Bouchard} proved the height-four case under an auxiliary cover hypothesis.  In~\cite{Tian2026}, Tian resolved the unrestricted empty-set-free height-four case ($H(\F) \le 4$) and established a deep structural theorem for a hypothetical $5$-minimal counterexample, leaving open three branches classified by the critical join-cover number $\rho_c(\F) \in \set{3,4}$.  On the other hand, Wang~\cite{Wang2026} recently disproved the continuous weighted generalization $w(A \cup B) \ge \min\set{w(A), w(B)}$, demonstrating that proofs beyond Tian's structural reductions cannot rely on naive continuous weight relaxations and must exploit discrete $0$-$1$ set-family geometry.
+
+The purpose of this paper is to complete the resolution of Frankl's conjecture at empty-set-free height five across all ground-set sizes and all family sizes.
+
+\begin{theorem}[Height Five, Empty-Set-Free]\label{thm:main-height5}
+Let $\F$ be a nonempty finite union-closed family of nonempty sets.  If $H(\F) \le 5$, then there exists $x \in \bigcup \F$ such that
+\[
+\abs{\F_x} > \frac{\abs{\F}}{2}.
+\]
+\end{theorem}
+
+\begin{corollary}[Height Six with Bottom Element]\label{cor:height6-bottom}
+Let $\A$ be a finite nontrivial union-closed family of sets.  If $\varnothing \in \A$ and $H(\A) \le 6$, then there exists $x \in \bigcup \A$ such that $\abs{\A_x} \ge \abs{\A}/2$.
+\end{corollary}
+
+\begin{proof}
+Set $\F := \A \setminus \set{\varnothing}$.  Since $\varnothing$ lies strictly below every member of $\F$, we have $H(\F) = H(\A) - 1 \le 5$.  By Theorem~\ref{thm:main-height5}, some $x \in \bigcup \F = \bigcup \A$ satisfies $\abs{\F_x} > \abs{\F}/2 = (\abs{\A} - 1)/2$.  Since $\abs{\A_x} = \abs{\F_x}$ is an integer, $\abs{\A_x} \ge \abs{\A}/2$.
+\end{proof}
+
+\subsection*{Overview of the Four-Pillar Proof}
+Because Tian~\cite{Tian2026} already resolved $H(\F) \le 4$, any counterexample to Theorem~\ref{thm:main-height5} of minimum $\abs{\F}$ and subject to that minimum $n = \abs{U}$ has $H(\F) = 5$, $\abs{\F} = 2t$ even, critical coordinate set $K := \set{x \in U : f(x) = t}$ of size $\abs{K} \ge 3$, and $t \ge 2n - 1$.  Note an important economy in our proof architecture: although~\cite{Tian2026} proves $3 \le \rho_c(\F) \le 4$ by excluding $\rho_c \ge 5$ via a global $260$-line convexity argument, our proof requires \emph{only the elementary lower bound $\rho_c(\F) \ge 3$}, for which we include a short, self-contained four-line proof directly from minimality (Lemma~\ref{lem:ji-rho}).  Likewise, we do not invoke the five-cover exclusion theorem or the coordinate-deletion projection inequality (\cite[Proposition~5.3]{Tian2026}) anywhere in Pillars~1--4.
+
+Our proof closes every branch in four pillars:
+\begin{enumerate}[label=\textup{\textbf{Pillar~\arabic*.}},leftmargin=4.8em]
+\item \emph{Nonfull Extinction (all $n, t$, Section~\ref{sec:pillar1}):} No $5$-minimal counterexample contains a nonfull critical pair.  After showing $\abs{K} \ge 4$ (Lemma~\ref{lem:p1-n21c}), proving that all element-avoidance coatoms $C_u$ ($u \in T$) lie in the top trace $\widehat{\W}$ so $w \ge r + 1$ (Lemma~\ref{lem:p1-n32a}), and isolating a minimum-$g$ nonfull pair with $K \subseteq P$ and $k \ge 4$ (Proposition~\ref{prop:p1-n33a}), an inductive prefix argument on $T$ in frequency order forces $\G = \set{T}$ and $g = 1 < 5$ (Theorem~\ref{thm:p1-n34b}).  Every algebraic step is closed by $11$ structurally bound SymPy Farkas certificates matching single-source Z3 \texttt{QF\_NIA} assertions.
+\item \emph{$\abs{K} \ge 5$ All-Pairs Full-Top Extinction (all $n, t$, Section~\ref{sec:pillar2}):} Every $5$-minimal counterexample is All-Pairs Full-Top.  We eliminate $\abs{K} \ge 6$ (Proposition~\ref{prop:p2-k6}) and $\abs{K} = 5$ (Theorem~\ref{thm:p2-k5}) across all $r = n - \abs{K} \ge 0$ purely algebraically via $7 + 3$ structurally bound SymPy Farkas certificates, a $30$-pair sandwich identity forcing $2z_e = r + 2$, and a quartic positivity check (requiring no Z3 black-box trust, while retaining Z3 \texttt{QF\_LIA} cross-checks).
+\item \emph{Analytic Extinction of $\abs{K} \in \set{3, 4}$ for $r \ge 24$ (all $t$, Section~\ref{sec:pillar3}):} We prove a universal surplus bound $\Delta_p \le r^2/16$ for height-$3$ intersection-closed fibers (Lemma~\ref{lem:p3-n35a}), a singleton-atom and linear-hypergraph Cauchy--Schwarz bound $\Sigma(\overline{\F}_K) \le \text{ub}_{\mathrm{top}}(r, z_K)$ driven by $\rho_c \ge 3$ (Proposition~\ref{prop:p3-n35b}, accompanied by explicit $d_{xy} \ge n - 1$ negative controls at $\rho_c \in \set{1,2}$), and an exact zero-excess cancellation between weights $1$ and $3$ at $\abs{K} = 4$ (Theorem~\ref{thm:p3-n35c}), yielding a single polynomial inequality contradicting $\sum_p \Delta_p \ge 0$ for all $r \ge 30$ and verified explicitly for $r \in \set{24,\dots,29}$.
+\item \emph{Two-Orbit Finite Closure for $r \le 23$ ($68$ shards, all $t$, Section~\ref{sec:pillar4}):} Every $2K_2$-free four-vertex graph on $K$ (including sparse $\rho_c = 4$ graphs) embeds into either \texttt{K4\_Star} or \texttt{K4\_Triangle} (Proposition~\ref{prop:p4-orbits}).  We give self-contained proofs of all modeling inequalities (G1--G4, including a complete-multipartite private-pair witness lemma, two-way Venn identities, injective product bounds, and all quotient bounds) and verify all $68$ shards ($r \le 23$) \texttt{INFEASIBLE} via single-threaded CP-SAT and independently \texttt{UNSAT} via pure Z3 \texttt{QF\_LIA}, validated by $6$ model-invoking soundness controls.
+\end{enumerate}
+
+\section{External Structural Contract and Self-Contained Preliminaries}
+
+For clarity of the trusted mathematical base, we isolate the exact external results inherited from~\cite{Tian2026}.  Throughout, we write $A \subsetneq B$ for strict inclusion, $\abs{X}$ for cardinality, $\1_S$ for indicator functions, and $\A \star S := \set{A \cup S : A \in \A}$ when every $A \in \A$ is disjoint from $S$.
+
+\begin{proposition}[External Contract \textbf{T0--T5} from Tian~\cite{Tian2026}]\label{prop:contract}
+Let $\F \subseteq 2^U \setminus \set{\varnothing}$ be a finite nonempty union-closed family of nonempty sets with $U := \bigcup \F \in \F$ and $n := \abs{U}$.  Suppose there exists a counterexample to Theorem~\ref{thm:main-height5}, and choose one minimizing $\abs{\F}$ first and subject to that minimizing $n$ (a \emph{$5$-minimal counterexample}).  Then:
+\begin{enumerate}[label=\textup{\textbf{T\arabic*.}},start=0,leftmargin=2.8em]
+\item (\emph{Height convention}) $H(\F)$ is the vertex count of a longest strict chain $A_1 \subsetneq \cdots \subsetneq A_s$ in $\F$.
+\item (\emph{Height-four theorem~\cite[Theorem~1.1]{Tian2026}}) Every nonempty finite union-closed family $\A$ of nonempty sets with $H(\A) \le 4$ satisfies $\max_{x \in \bigcup \A} \abs{\A_x} > \abs{\A}/2$.  Consequently, under our strict convention (where a counterexample satisfies $f(a) \le \abs{\A}/2$ for every $a \in \bigcup \A$), every $5$-minimal counterexample has exact height $H(\F) = 5$.
+\item (\emph{Minimality invariants~\cite[Lemmas~2.1, 2.2, 2.5, 4.10]{Tian2026}}) $\abs{\F} = 2t$ is even; $f(a) \le t$ for all $a \in U$ (deficit $\delta_a := t - f(a) \ge 0$); the critical set $K := \set{x \in U : f(x) = t}$ has $\abs{K} \ge 3$; $t \ge 2n - 1$ (so $n \ge 5$ and $t \ge 9$); $\F$ is \emph{separating} ($\F_x \neq \F_y$ for $x \neq y$); and $\F$ is \emph{singleton-free} ($\set{p} \notin \F$ for all $p \in U$).
+\item (\emph{Maximal avoiding sets and pair parity~\cite[Lemmas~2.3, 2.6, 2.7]{Tian2026}}) For each $a \in U$, define $C_a := \bigcup \set{A \in \F : a \notin A} \in \F$.  Then:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item $a \notin C_a$, and $A \in \F,\ a \notin A \implies A \subseteq C_a$;
+  \item $a \neq b \implies C_a \neq C_b$;
+  \item $x \in K,\ a \neq x \implies x \in C_a$;
+  \item $x \in K \implies C_x = U \setminus \set{x} \in \F$.
+  \end{enumerate}
+  Moreover, for distinct $x, y \in K$, defining $\G_{xy} := \set{A \in \F : x, y \notin A}$ and $\F_{xy} := \set{A \in \F : x, y \in A}$, we have $d_{xy} := \abs{\G_{xy}} = \abs{\F_{xy}} \ge n - 1$ and $H(\G_{xy}) \le 3$.
+\item (\emph{Pair dichotomy and three-trace normal form~\cite[Theorem~3.3, Lemma~4.1, Theorem~4.3, Proposition~4.4]{Tian2026}}) For distinct $x, y \in K$, set $T_{xy} := \bigcup \G_{xy} \in \G_{xy}$.  Either $(x, y)$ is \emph{Full-Top}, meaning $T_{xy} = U \setminus \set{x, y}$, or it is \emph{nonfull}.  If $(x, y)$ is nonfull, set $T := T_{xy}$, $P := U \setminus T$, $k := \abs{P} \ge 3$ ($x, y \in P$), and $r := \abs{T} = n - k$.  Then $H(\G_{xy}) = 3$, $C_p = U \setminus \set{p} \in \F$ for every $p \in P$, and $\F$ partitions disjointly into three trace families on $T$:
+  \[
+  \F = (\G \star \varnothing) \disj \bigdisj_{p \in P} \bigl(\Hh_p \star (P \setminus \set{p})\bigr) \disj (\W \star P),
+  \]
+  where $\G \subseteq 2^T \setminus \set{\varnothing}$, $\Hh_p \subseteq 2^T$ (allowing $\varnothing \in \Hh_p$), and $\W \subseteq 2^T$ are union-closed with $T \in \G \cap \bigcap_{p \in P} \Hh_p \cap \W$, $g := \abs{\G} \ge n \ge 5$, $h_p := \abs{\Hh_p} = t - g + \delta_p$ ($\forall p \in P$), and
+  \[
+  w := \abs{\W} = (k - 1)g - (k - 2)t - \sum_{p \in P} \delta_p \ge 1.
+  \]
+\item (\emph{Coordinate deletion projection~\cite[Theorem~1.3(v)]{Tian2026}}) Included for completeness only: not invoked in Pillars~1--4.
+\end{enumerate}
+\end{proposition}
+
+\begin{definition}[Join-irreducibles and critical join-cover number]\label{def:rho-c}
+In an empty-set-free union-closed family $\F$, a member $J \in \F$ is \emph{join-irreducible} if $J = A \cup B$ with $A, B \in \F$ implies $J \in \set{A, B}$; write $\J(\F)$ for the set of all join-irreducibles of $\F$.  The \emph{critical join-cover number} is
+\[
+\rho_c(\F) := \min\set{s : \exists B_1, \dots, B_s \in \J(\F) \text{ such that } K \subseteq B_1 \cup \cdots \cup B_s}.
+\]
+\end{definition}
+
+We now prove two elementary lemmas and state a trace-typing convention so that every remaining step of Pillars~1--4 is completely self-contained given \textbf{T0--T4}.
+
+\begin{lemma}[Join-irreducible decomposition and self-contained proof of \textbf{T6}: $\rho_c(\F) \ge 3$]\label{lem:ji-rho}
+Let $\F \subseteq 2^U \setminus \set{\varnothing}$ be finite and union-closed.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every $A \in \F$ satisfies $A = \bigcup \set{J \in \J(\F) : J \subseteq A}$.  In particular, if $x \in A \in \F$, there exists $J \in \J(\F)$ with $x \in J \subseteq A$; and if every $J \in \J(\F)$ containing $x$ also contains $y$, then $\F_x \subseteq \F_y$.
+\item If $\F$ is a $5$-minimal counterexample (satisfying \textbf{T0--T2}), then $\rho_c(\F) \ge 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows immediately by finite induction on $\abs{A}$: if $A \notin \J(\F)$, write $A = B \cup C$ with $B, C \in \F$ strictly smaller and expand both.
+
+For~(2), suppose for contradiction that $B_1, \dots, B_s \in \J(\F)$ ($s \in \set{1,2}$) satisfy $K \subseteq \bigcup_{i=1}^s B_i$.  Consider $\F' := \F \setminus \set{B_1, \dots, B_s}$.  Since no join-irreducible is a union of other members of $\F$, $\F'$ remains union-closed, and $t \ge 2n - 1 \ge 9$ (\textbf{T2}) ensures $\abs{\F'} = 2t - s \ge 16 > 0$.  Put $U' := \bigcup \F' \subseteq U$.  Clearly $H(\F') \le H(\F) = 5$.  Every $x \in K$ belongs to at least one removed $B_i$, so its frequency $f'(x)$ in $\F'$ satisfies $f'(x) \le f(x) - 1 = t - 1$; every noncritical $a \in U' \setminus K$ satisfies $f'(a) \le f(a) \le t - 1$.  Therefore, for every $a \in U'$,
+\[
+f'(a) \le t - 1 \le \frac{2t - s}{2} = \frac{\abs{\F'}}{2}
+\]
+(strict when $s = 1$, and equality $t - 1 = (2t - 2)/2$ when $s = 2$).  Under the strict empty-set-free convention of \textbf{T1}, $\F'$ is a counterexample: if $H(\F') \le 4$ this directly contradicts \textbf{T1}, whereas if $H(\F') = 5$ then $\abs{\F'} = 2t - s < 2t = \abs{\F}$ contradicts the $\abs{\F}$-minimality of $\F$.  Thus $\rho_c(\F) \ge 3$.
+\end{proof}
+
+\begin{lemma}[Height-$2$ counting bound with or without $\varnothing$]\label{lem:h2-count}
+Let $\A \subseteq 2^R$ be any nonempty finite union-closed family (possibly containing $\varnothing$).  If $H(\A) \le 2$, then $\abs{\A} \le \abs{\bigcup \A} + 1$.
+\end{lemma}
+
+\begin{proof}
+Set $M := \bigcup \A \in \A$.  If $M = \varnothing$, then $\A = \set{\varnothing}$ and $\abs{\A} = 1 = \abs{M} + 1$.  If $M \neq \varnothing$, then for any distinct $X, Y \in \A \setminus \set{M}$, $X \cup Y \in \A$ strictly contains at least one of $X$ or $Y$; since $H(\A) \le 2$, we must have $X \cup Y = M$.  Hence the complements $\set{M \setminus X : X \in \A \setminus \set{M}}$ are nonempty and pairwise disjoint subsets of $M$ (with $M \setminus \varnothing = M$ if $\varnothing \in \A$), giving $\abs{\A \setminus \set{M}} \le \abs{M}$.
+\end{proof}
+
+\begin{remark}[Dual intersection-closed conventions]\label{rem:ic-dual}
+For any subfamily $\A \subseteq 2^R$, write $\overline{\A} := \set{R \setminus (A \cap R) : A \in \A} \subseteq 2^R$ for its complement family on $R$, and $\Sigma(\overline{\A}) := \sum_{D \in \overline{\A}} \abs{D}$ for the sum of complement sizes (equivalently, the total number of non-incidences between $R$ and $\A$).  If $\A$ is union-closed with $R \in \A$ (or $M \in \A$ after restricting to $M$), then $\overline{\A}$ is intersection-closed, $\varnothing \in \overline{\A}$, and $H(\overline{\A}) = H(\A)$.
+\end{remark}
+
+\section{Pillar 1: Global Extinction of Nonfull Critical Pairs}\label{sec:pillar1}
+
+Throughout this section we assume that $\F$ is a $5$-minimal counterexample admitting at least one nonfull critical pair.  Whenever SymPy Farkas certificates or Z3 \texttt{QF\_NIA} checks are cited in Pillars~1 and~2, every certificate is verified by \texttt{\_assert\_farkas\_certificate} in \texttt{standalone\_height5\_audit.py} from explicit $(\lambda_i, \mathrm{expr}_i, \mathrm{kind}_i)$ triples where every inequality multiplier $\lambda_i$ ($\mathrm{kind}_i = \text{\texttt{"ge"}}$) is verified to be nonnegative on the shifted domain and $-\sum_i \lambda_i \mathrm{expr}_i$ has only nonnegative shifted monomial coefficients and a strictly positive constant term at the shifted origin.
+
+\subsection{Three-layer parameter setup and exact identities}\label{sec:p1-setup}
+Let $(x, y)$ be a nonfull critical pair with three-trace normal form $(T, P)$ as in \textbf{T4}, and write $\widehat{\G} := \G \star \varnothing$, $\widehat{\Hh}_p := \Hh_p \star (P \setminus \set{p})$, and $\widehat{\W} := \W \star P$ for the $U$-lifted trace layers inside $\F$ (so $\varnothing \in \Hh_p \iff P \setminus \set{p} \in \widehat{\Hh}_p$ and $T \in \Hh_p \iff C_p = U \setminus \set{p} \in \widehat{\Hh}_p$).  For each $z \in T$, define:
+\begin{align*}
+\G(\overline{z}) &:= \set{A \in \G : z \notin A}, \qquad s_z := \abs{\G(\overline{z})}, \qquad M_z := \bigcup \G(\overline{z}) \ (\text{$M_z := \varnothing$ if $s_z = 0$}), \\
+\widehat{\Hh}_p^- &:= \widehat{\Hh}_p \setminus \set{U \setminus \set{p}}, \qquad a_p(z) := \abs{(\widehat{\Hh}_p^-)_z} \quad (p \in P), \\
+\err_T(z) &:= \abs{\set{u \in T \setminus \set{z} : z \notin C_u}}, \\
+b_w(z) &:= \abs{(\widehat{\W} \setminus (\set{U} \cup \set{C_u : u \in T}))_z} \ge 0, \qquad T' := t - g - n.
+\end{align*}
+
+Whenever $C_u \in \widehat{\W}$ for every $u \in T$ (which will be established unconditionally for all nonfull pairs in Lemma~\ref{lem:p1-n32a}), \textbf{T3(i)--(ii)} imply that $\set{U} \disj \set{C_u : u \in T}$ consists of $1 + r$ distinct members of $\widehat{\W}$, among which $U$ contains $z$, $C_z$ avoids $z$, and exactly $(r - 1) - \err_T(z)$ of the remaining $r - 1$ coatoms contain $z$.  Summing incidences of $z$ across the disjoint partition of \textbf{T4} yields
+\[
+t - \delta_z = f(z) = (g - s_z) + \Bigl(k + \sum_{p \in P} a_p(z)\Bigr) + \bigl(1 + (r - 1 - \err_T(z)) + b_w(z)\bigr).
+\]
+Using $n = r + k$ and rearranging gives the \emph{Three-Layer Frequency Identity}:
+\begin{equation}\label{eq:p1-freq-id}
+\sum_{p \in P} a_p(z) + b_w(z) + \delta_z = s_z + (t - g - n) + \err_T(z) = s_z + T' + \err_T(z).
+\end{equation}
+Moreover, for any distinct $z_1 \neq z_* \in T$ and any $p \in P$, set $x_{11}^{(p)} := \abs{(\widehat{\Hh}_p^-)_{z_1, z_*}}$ and $h_{00}^{(p)} := \abs{\Hh_p(0, 0)} = \abs{\widehat{\Hh}_p^-(0, 0)}$, where $(0, 0)$ denotes avoiding both $z_1$ and $z_*$ (noting $U \setminus \set{p}$ contains both $z_1, z_* \in T$).  By \textbf{T4}, $\abs{\widehat{\Hh}_p^-} = h_p - 1 = t - g - 1 + \delta_p$, so two-element inclusion--exclusion gives the \emph{Two-Variable $\widehat{\Hh}_p^-$ Identity}:
+\begin{equation}\label{eq:p1-ie-id}
+a_p(z_1) + a_p(z_*) - x_{11}^{(p)} + h_{00}^{(p)} = t - g - 1 + \delta_p.
+\end{equation}
+
+\subsection{Eliminating \texorpdfstring{$\abs{K} = 3$}{|K| = 3}, top-trace leakage, and nonfull critical elements in \texorpdfstring{$T$}{T}}
+
+\begin{lemma}[\texttt{N21c}: No nonfull pair exists when $\abs{K} = 3$]\label{lem:p1-n21c}
+In any $5$-minimal counterexample admitting a nonfull critical pair, $\abs{K} \ge 4$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\abs{K} = 3$, say $K = \set{x_1, x_2, x_3}$, and let $(x_1, x_2)$ be nonfull with $(T, P)$ from \textbf{T4}, so $x_1, x_2 \in P$ and $k = \abs{P} \ge 3$.  By Lemma~\ref{lem:ji-rho}(2) ($\rho_c(\F) \ge 3$), every $J \in \J(\F)$ satisfies $\abs{J \cap K} \le 1$ (otherwise $J$ and a single $J' \in \J(\F)$ covering the remaining at most one element of $K$ via Lemma~\ref{lem:ji-rho}(1) give $\rho_c \le 2$).
+If $x_3 \in P$, take $J_1 \in \J(\F)$ containing $x_1$; since $J_1 \cap P \in \set{\varnothing, P \setminus \set{p}, P}$ by \textbf{T4}, $J_1$ contains at least $k - 1 \ge 2$ elements of $P \supseteq K$, contradicting $\abs{J_1 \cap K} \le 1$.
+If instead $x_3 \in T$, pick $q \in P \setminus \set{x_1, x_2}$.  Then $q \notin K$, so $f(q) \le t - 1$.  Yet every $J \in \J(\F)$ with $x_1 \in J$ must avoid $x_2 \in K \setminus \set{x_1}$ (since $\abs{J \cap K} \le 1$), forcing $J \cap P = P \setminus \set{x_2} \ni q$.  By Lemma~\ref{lem:ji-rho}(1), $\F_{x_1} \subseteq \F_q$, giving $t = f(x_1) \le f(q) \le t - 1$, a contradiction.
+\end{proof}
+
+\begin{lemma}[\texttt{N32a}: Global $D_q^* = \varnothing$ and $w \ge r + 1$]\label{lem:p1-n32a}
+For every nonfull critical pair $(x, y)$ with trace decomposition $(T, P)$ in a $5$-minimal counterexample, $C_u \in \widehat{\W}$ for all $u \in T$ (so \eqref{eq:p1-freq-id} holds unconditionally) and $w \ge r + 1$.
+\end{lemma}
+
+\begin{proof}
+By \textbf{T0} and \textbf{T2} (no singletons), every set in $\F$ has size at least $2$.  Taking a $3$-chain $G_1 \subsetneq G_2 \subsetneq G_3 \subseteq T$ in $\G$ ($H(\G) = 3$) gives $r = \abs{T} \ge \abs{G_1} + 2 \ge 4$, and \textbf{T4} gives $g \ge n = r + k \ge r + 3 > r + 1$.
+
+For each $q \in P \setminus K$, define $D_q^* := \set{v \in T : C_v \in \widehat{\Hh}_q}$, $d_q^* := \abs{D_q^*}$, $Q^+ := \set{q \in P \setminus K : d_q^* \ge 1}$, and $s := \abs{Q^+} \le k - 2$.
+For every $u \in T$, \textbf{T3(i)} and \textbf{T3(iii)} give $K \setminus \set{u} \subseteq C_u$, hence $P \cap K \subseteq C_u$ since $u \in T$.  Thus $x, y \in P \cap K \subseteq C_u$ implies $C_u \notin \widehat{\G}$, and $C_u \in \widehat{\Hh}_p$ forces $p \notin C_u \implies p \in P \setminus K$.  By \textbf{T3(ii)}, $\set{U} \disj \set{C_u : u \in T \setminus \bigcup_{q \in Q^+} D_q^*} \subseteq \widehat{\W}$, yielding
+\begin{equation}\label{eq:p1-n32a-wlb}
+w \ge 1 + r - \sum_{q \in Q^+} d_q^*.
+\end{equation}
+
+Suppose $s \ge 1$.  For each $q \in Q^+$, choose $v^* \in D_q^*$ such that $C_{v^*}$ is inclusion-minimal among $\set{C_u : u \in D_q^*}$.
+\begin{itemize}[leftmargin=1.8em]
+\item Every $A \in (\widehat{\W} \disj \bigdisj_{p \neq q} \widehat{\Hh}_p)_q$ (a family of size $f(q) = t - \delta_q$, since $C_{v^*} \in \widehat{\Hh}_q$ avoids $q$) must contain $v^*$, otherwise \textbf{T3(i)} forces $A \subseteq C_{v^*} \in \widehat{\Hh}_q$, contradiction.
+\item In $\widehat{\Hh}_q$, \textbf{T4} gives $C_q = U \setminus \set{q} \in \widehat{\Hh}_q$ (which contains $v^* \in T$), and for each $u \in D_q^* \setminus \set{v^*}$, minimality implies $C_u \not\subseteq C_{v^*}$, so $v^* \in C_u$ by \textbf{T3(i)}.  By \textbf{T3(ii)}, these give at least $d_q^*$ more members containing $v^*$.
+\item In $\G$, $T \in \G_{v^*}$ implies $H(\G(\overline{v^*})) \le 2$; by Lemma~\ref{lem:h2-count}, $\abs{\G(\overline{v^*})} \le (r - 1) + 1 = r$, so $\abs{\G_{v^*}} \ge g - r$.
+\end{itemize}
+If $v^* \in K$, \textbf{T3(iv)} yields $C_{v^*} = U \setminus \set{v^*} \in \widehat{\W}$, contradicting $C_{v^*} \in \widehat{\Hh}_q$.  Hence $v^* \notin K$, so $t - 1 \ge f(v^*) \ge (t - \delta_q) + d_q^* + (g - r)$, i.e., $\delta_q \ge g - r + d_q^* + 1$.  Summing over $q \in Q^+$ gives $\sum_{p \in P} \delta_p \ge s(g - r + 1) + \sum_{q \in Q^+} d_q^*$.
+
+Combining this with $w = (k-1)g - (k-2)t - \sum_{p \in P}\delta_p$ (\textbf{T4}) and \eqref{eq:p1-n32a-wlb} with multipliers $(1, 1, 1)$ cancels $\sum d_q^*$ cleanly to yield the intermediate bound $(k - 2)(t - g) + (s - 1)(g - r) + (s + 1) \le 0$.  Adding $(k - 2)(t - g - 1) \ge 0$ and $(s - 1)(g - r - 1) \ge 0$ (since $k \ge 3,\ s \ge 1$) produces the final five-term Farkas contradiction $0 \le -(k + 2s - 2) \le -3 < 0$ (origin constant $3$ at $k = 3,\ s = 1$), cross-checked \texttt{UNSAT} in Z3 \texttt{QF\_NIA} (\texttt{s\_n32a}).  Thus $s = 0$, proving the lemma.
+\end{proof}
+
+\begin{lemma}[\texttt{N34a}: Full-Top-free collision-injection bound]\label{lem:p1-n34a}
+Let $(T, P)$ be any nonfull critical pair (assuming only \textbf{T0}, $H(\F) = 5$, and \textbf{T4}), let $z_1 \neq z_* \in T$ be distinct, and let $p \in P$ be arbitrary.  If $b_{21} := (z_* \in M_{z_1})$ holds (so $s_1 := s_{z_1} \ge 1$ and $M_1 := M_{z_1} \in \G(\overline{z_1})$), then
+\begin{equation}\label{eq:p1-n34a}
+h_{00}^{(p)} \le (a_p(z_*) - x_{11}^{(p)}) + (\abs{M_1} - s_1 + 1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed in four micro-steps, keeping strict distinction between $T$-traces $\Hh_p \subseteq 2^T$ and $U$-lifts $\widehat{\Hh}_p = \Hh_p \star (P \setminus \set{p}) \subseteq \F$.
+
+\emph{Step 1 ($H(\Hh_p(0,0)) \le 2$).}  If $\widehat{\Hh}_p^-(0,0)$ contained a $3$-chain $\widehat{A}_1 \subsetneq \widehat{A}_2 \subsetneq \widehat{A}_3$, then since $z_* \in M_1$ and $z_1, p \notin \widehat{A}_3 \cup M_1$, adjoining $M_1$ and $C_p = U \setminus \set{p} \in \widehat{\Hh}_p$ produces a $6$-chain
+\[
+\widehat{A}_1 \subsetneq \widehat{A}_2 \subsetneq \widehat{A}_3 \subsetneq (\widehat{A}_3 \cup M_1) \subsetneq (U \setminus \set{p}) \subsetneq U,
+\]
+contradicting $H(\F) = 5$.  Hence $H(\Hh_p(0,0)) = H(\widehat{\Hh}_p^-(0,0)) \le 2$.
+
+\emph{Step 2 (Base case $h_{00}^{(p)} = 0$).}  Since $a_p(z_*) - x_{11}^{(p)} = \abs{\widehat{\Hh}_p^-(0,1)} \ge 0$ and Lemma~\ref{lem:h2-count} applied to $H(\G(\overline{z_1})) \le 2$ (as $T \in \G$) gives $\abs{M_1} - s_1 + 1 \ge 0$, \eqref{eq:p1-n34a} holds trivially when $h_{00}^{(p)} = 0$.  Assume $h_{00}^{(p)} \ge 1$, so $\widehat{B}_{\max} := \bigcup \widehat{\Hh}_p^-(0,0) \in \widehat{\Hh}_p^-(0,0)$ is well-defined.
+
+\emph{Step 3 (At most one non-singleton collision fiber).}  Define $\phi : \widehat{\Hh}_p^-(0,0) \to \widehat{\Hh}_p^-(0,1)$ by $\phi(\widehat{B}) := \widehat{B} \cup M_1$ (valid since $z_1 \notin \widehat{B} \cup M_1$ and $z_* \in M_1$, while $U \setminus \set{p} \ni z_1$).  If some $Y \in \mathrm{Im}(\phi)$ satisfies $\abs{\phi^{-1}(Y)} \ge 2$, let $\widehat{B}_Y := \bigcup \phi^{-1}(Y) \in \phi^{-1}(Y)$ and pick $\widehat{B} \in \phi^{-1}(Y) \setminus \set{\widehat{B}_Y}$, so $\widehat{B} \subsetneq \widehat{B}_Y$.  If $\widehat{B}_Y \neq \widehat{B}_{\max}$, then $\widehat{B} \subsetneq \widehat{B}_Y \subsetneq \widehat{B}_{\max}$ is a $3$-chain in $\widehat{\Hh}_p^-(0,0)$, contradicting Step~1.  Hence $\widehat{B}_Y = \widehat{B}_{\max}$ and $Y = \widehat{B}_{\max} \cup M_1$ is the unique non-singleton fiber of $\phi$.  Putting $c := h_{00}^{(p)} - \abs{\mathrm{Im}(\phi)} \ge 0$, the $c$ collision complements $C_{\widehat{B}} := \widehat{B}_{\max} \setminus \widehat{B} \subseteq M_1 \setminus \set{z_*}$ (for $\widehat{B} \in \phi^{-1}(\widehat{B}_{\max} \cup M_1) \setminus \set{\widehat{B}_{\max}}$) are nonempty and pairwise disjoint on $M_1 \setminus \set{z_*}$ by Step~1.
+
+\emph{Step 4 (Hitting sets and packing).}  Because $H(\G(\overline{z_1})) \le 2$, at most one member of $\G(\overline{z_1}) \setminus \set{M_1}$ avoids $z_*$ (otherwise their union also avoids $z_*$ and lies strictly below $M_1$, forming a $4$-chain in $\G$).  Thus $\A^+ := \set{A \in \G(\overline{z_1}) \setminus \set{M_1} : z_* \in A}$ has size $s_1^+ \ge s_1 - 2$, and its complements $D_A := M_1 \setminus A \subseteq M_1 \setminus \set{z_*}$ are nonempty and pairwise disjoint.  Whenever either $D_A \not\subseteq \widehat{B}_{\max}$ (set $W_A := \widehat{B}_{\max} \cup A \in \widehat{\Hh}_p^-(0,1)$) or $D_A \cap C_{\widehat{B}} \neq \varnothing$ for some collision $\widehat{B}$ (set $W_A := \widehat{B} \cup A \in \widehat{\Hh}_p^-(0,1)$), we have $\varnothing \neq M_1 \setminus W_A \subseteq D_A$.  Hence such $W_A$ (say $q_{\mathrm{miss}}$ of them) avoid $\mathrm{Im}(\phi)$ and are pairwise distinct because the sets $D_A$ are disjoint.  Therefore $(h_{00}^{(p)} - c) + q_{\mathrm{miss}} \le a_p(z_*) - x_{11}^{(p)}$.  The remaining $s_1^+ - q_{\mathrm{miss}}$ sets $D_A$ and all $c$ sets $C_{\widehat{B}}$ are pairwise disjoint nonempty subsets of $M_1 \setminus \set{z_*}$, giving $c + (s_1 - 2 - q_{\mathrm{miss}}) \le c + (s_1^+ - q_{\mathrm{miss}}) \le \abs{M_1} - 1$.  Adding the two inequalities eliminates $c - q_{\mathrm{miss}}$ and proves \eqref{eq:p1-n34a}.
+\end{proof}
+
+\begin{proposition}[\texttt{N33a}: All-FT at min-$g$, $T \cap K = \varnothing$, and $k \ge 4$]\label{prop:p1-n33a}
+Let $(x, y)$ be a nonfull critical pair minimizing $g = \abs{\G_{xy}}$, with three-trace form $(T, P)$.  Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every pair $(p, z) \in (P \cap K) \times (T \cap K)$ is Full-Top (\texttt{all\_FT}).
+\item $m := \abs{T \cap K} = 0$; consequently $K \subseteq P$ and $k = \abs{P} \ge \abs{K} \ge 4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By \textbf{T4} and Lemma~\ref{lem:p1-n32a}, $2g - t = w + (k - 3)(t - g) + \sum_{p \in P}\delta_p \ge r + 1$.
+For~(1), if some $(p, z_0) \in (P \cap K) \times (T \cap K)$ were nonfull, then $\abs{\G(\overline{z_0})} \le r$ and $C_p = U \setminus \set{p} \in \widehat{\Hh}_p$ contains $z_0$ ($\delta_p = 0 \implies \abs{\Hh_p(\overline{z_0})} \le t - g - 1$), giving $g \le g_{p, z_0} \le r + t - g - 1$, i.e., $2g - t \le r - 1$.  Adding this to the $w$-balance constraints yields origin constant $2 > 0$ (\texttt{s\_ft}, cross-checked \texttt{UNSAT} in Z3 \texttt{QF\_NIA}).
+
+For~(2), suppose $m \ge 1$ and fix $z_0 \in T \cap K$.  Choose $z^* \in (T \cap K) \setminus \set{z_0}$ if $m \ge 2$ (so $d_s := \delta_{z^*} = 0$), and fix $z^* \in \argmax_{v \in T \setminus \set{z_0}} f(v)$ if $m = 1$ (so $d_s := \delta_{z^*} \ge 1$).  Set $s_0 := s_{z_0}$, $M_0 := M_{z_0}$, $s_* := s_{z^*}$, $M_* := M_{z^*}$, $b_{21} := (z^* \in M_0)$, and $b_{12} := (z_0 \in M_*)$.
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Zero errors:} By \textbf{T3(iii)}, $z_0 \in C_u$ for all $u \in T \setminus \set{z_0}$, so $\err_T(z_0) = 0$.  For $z^*$: if $m \ge 2$, $z^* \in K$ again gives $\err_T(z^*) = 0$; if $m = 1$, \textbf{T3(iii)} gives $z^* \in C_{z_0}$, while for $u \in T \setminus \set{z_0, z^*}$ assuming $z^* \notin C_u$ implies $\F_{z^*} \subseteq \F_u$, hence $f(z^*) < f(u)$ by \textbf{T2} (separating), contradicting the choice of $z^*$.  Thus $\err_T(z_0) = \err_T(z^*) = 0$.
+\item \emph{Unconditional $h_{00}^{(p)} \le r - 1$ for $p \in \set{x, y}$:} By~(1), $T_{p, z_0} = U \setminus \set{p, z_0} \in \F$.  A $3$-chain in $\widehat{\Hh}_p^-(0,0)$ extends upward via $U \setminus \set{p, z_0} \subsetneq U \setminus \set{p} \subsetneq U$ to a $6$-chain, impossible.  Hence $H(\Hh_p(0,0)) \le 2$ on $T \setminus \set{z_0, z^*}$, so Lemma~\ref{lem:h2-count} gives $h_{00}^{(p)} \le r - 1$.
+\item \emph{Collision bounds and zero-boundary/one-sided bounds:} Applying Lemma~\ref{lem:p1-n34a} with $\abs{M_0}, \abs{M_*} \le r - 1$ yields $b_{21} \implies h_{00}^{(p)} \le a_p(z^*) - x_{11}^{(p)} + r - s_0$ for all $p \in P$, and symmetrically for $b_{12}$.  Moreover $\varnothing \notin \G \implies (s_0 = 0 \implies \neg b_{21})$.  If $b_{21} \land \neg b_{12}$, then $\G(\overline{z^*}) \subseteq \G(\overline{z_0})$ and $M_* \subseteq M_0 \setminus \set{z^*} \subsetneq M_0$; if $s_* \ge 2$, picking $G_1 \in \G(\overline{z^*}) \setminus \set{M_*}$ gives the $4$-chain $G_1 \subsetneq M_* \subsetneq M_0 \subsetneq T$ in $\G$, violating $H(\G) = 3$.  Thus $b_{21} \land \neg b_{12} \implies s_* \le 1$, and symmetrically $b_{12} \land \neg b_{21} \implies s_0 \le 1$.
+\item \emph{EQ branch:} If $\neg b_{12} \land \neg b_{21}$, then $\G(\overline{z_0}) = \G(\overline{z^*})$, so $s_0 = s_*$ and $M_0 \subseteq T \setminus \set{z_0, z^*} \implies s_0 \le r - 1$.  If $s_0 \ge 2$ and $\widehat{X} \in \widehat{\Hh}_p^-(0,0)$ for some $p \in \set{x, y}$ (including empty $T$-trace $\widehat{X} = P \setminus \set{p}$, since $k - 1 \ge 2$ still yields $M_0 \subsetneq M_0 \cup \widehat{X}$), picking $G_1 \in \G(\overline{z_0}) \setminus \set{M_0}$ gives the $6$-chain $G_1 \subsetneq M_0 \subsetneq (M_0 \cup \widehat{X}) \subsetneq (U \setminus \set{p, z_0}) \subsetneq (U \setminus \set{p}) \subsetneq U$.  Hence $s_0 \ge 2 \implies h_{00}^{(x)} = h_{00}^{(y)} = 0$.
+\end{itemize}
+Writing $\mathrm{sd}_{\mathrm{rem}} := \sum_{p \in P \setminus \set{x,y}} \delta_p \ge 0$, summing \eqref{eq:p1-ie-id} over $P \setminus \set{x,y}$ gives \texttt{eq\_hrem}, alongside \texttt{eq\_id0}, \texttt{eq\_ids} from \eqref{eq:p1-freq-id} and \texttt{eq\_h0}, \texttt{eq\_h1} from \eqref{eq:p1-ie-id}.  Across all $5$ exhaustive Boolean cases of $(b_{12}, b_{21})$ and $s_0 \ge 2$ vs.\ $s_0 \le 1$, the single-source SymPy Farkas certificates in Table~\ref{tab:farkas-p1} and Z3 \texttt{QF\_NIA} (\texttt{s\_m1}) both eliminate $m \ge 1$.  Combined with Lemma~\ref{lem:p1-n21c}, $K \subseteq P$ and $k \ge \abs{K} \ge 4$.
+\end{proof}
+
+\subsection{Global frequency-prefix induction eliminating all nonfull pairs}
+
+\begin{theorem}[\texttt{N34b}: Complete nonfull extinction across all $n, t$]\label{thm:p1-n34b}
+No $5$-minimal counterexample admits any nonfull critical pair.
+\end{theorem}
+
+\begin{proof}
+Assume a nonfull critical pair exists, and take a minimum-$g$ pair $(x, y)$ with trace form $(T, P)$.  By Proposition~\ref{prop:p1-n33a}, $k \ge 4$ and $T \cap K = \varnothing$ (so $\delta_z \ge 1$ for every $z \in T$).  Order $T = \set{z_1, \dots, z_r}$ nonincreasingly by frequency: $f(z_1) \ge f(z_2) \ge \cdots \ge f(z_r)$.
+
+\emph{Step 1 (Frequency-order error bound $\err_T(z_i) \le i - 1$).}  For any $j > i$, we have $f(z_j) \le f(z_i)$.  If $z_i \notin C_{z_j}$, then $\F_{z_i} \subseteq \F_{z_j}$; since $\F$ is separating (\textbf{T2}), $f(z_i) < f(z_j)$, a contradiction.  Thus $z_i \in C_{z_j}$ for all $j > i$, leaving at most $i - 1$ elements $u \in \set{z_1, \dots, z_{i-1}}$ avoiding $z_i$, so $\err_T(z_i) \le i - 1$ (in particular $\err_T(z_1) = 0$ and $\err_T(z_{L+1}) \le L$).
+
+\emph{Step 2 (Inductive prefix step $L \to L + 1$).}  Let $Z := \set{z_1, \dots, z_L}$ ($1 \le L \le r - 1$) be an \texttt{EQ} prefix, meaning $\G(\overline{z_1}) = \cdots = \G(\overline{z_L})$, and suppose for contradiction that the suffix head $z_* := z_{L+1} \in T \setminus Z$ satisfies $\G(\overline{z_*}) \neq \G(\overline{z_1})$, so $b_{12} \lor b_{21}$ holds where $b_{12} := (z_1 \in M_*)$ and $b_{21} := (z_* \in M_1)$ ($s_1 := s_{z_1},\ s_2 := s_{z_*},\ M_1 := M_{z_1},\ M_* := M_{z_*}$).
+Since $M_1 \subseteq T \setminus Z$ and $\varnothing \notin \G$, we have $\abs{M_1} \le r - L$, $\abs{M_1} = 0 \implies s_1 = 0$ (hence $\neg b_{21}$), $\abs{M_1} = 1 \implies s_1 \le 1$, and $\abs{M_1} \ge 2 \implies s_1 \le \abs{M_1} + 1$.  By the exact $4$-chain and $6$-chain arguments of Proposition~\ref{prop:p1-n33a}, $b_{21} \land \neg b_{12} \implies s_2 \le 1$ and $b_{12} \land \neg b_{21} \implies s_1 \le 1$.  Summing \eqref{eq:p1-n34a} over all $p \in P$ gives
+\[
+b_{21} \implies \sum_{p \in P} h_{00}^{(p)} \le \sum_{p \in P} a_p(z_*) - \sum_{p \in P} x_{11}^{(p)} + k(\abs{M_1} - s_1 + 1),
+\]
+and symmetrically $b_{12} \implies \sum_{p \in P} h_{00}^{(p)} \le \sum_{p \in P} a_p(z_1) - \sum_{p \in P} x_{11}^{(p)} + k(r - s_2)$.
+
+\emph{Step 3 ($B_{\max}^{(p)}$ exclusion law and threshold-free summation).}  For each $p \in P$, let $B_{\max}^{(p)} := \bigcup \Hh_p(0,0) \subseteq T \setminus \set{z_1, z_*}$ (taking $\varnothing$ if $h_{00}^{(p)} = 0$).  When $b_{12} \lor b_{21}$, either $z_* \in M_1$ or $z_1 \in M_*$, so Step~1 of Lemma~\ref{lem:p1-n34a} gives $H(\Hh_p(0,0)) \le 2$.  By Lemma~\ref{lem:h2-count}, every $u \in B_{\max}^{(p)}$ lies in $B_{\max}^{(p)}$ and can be missed by at most one member of $\Hh_p(0,0)$ (otherwise the union of two avoiders is strictly below $B_{\max}^{(p)}$ in $\Hh_p(0,0)$, giving a $3$-chain), so $a_p(u) \ge h_{00}^{(p)} - 1$.
+On the other hand, define the $p$-independent constant
+\[
+A_0 := s_1 + t - g - n - 1 = \sum_{p' \in P} a_{p'}(z_1) + b_w(z_1) + (\delta_{z_1} - 1) \ge 0.
+\]
+For every $z_i \in Z$, $s_{z_i} = s_1$ and $\err_T(z_i) \le i - 1$ in \eqref{eq:p1-freq-id} yield $a_p(z_i) \le \sum_{p'} a_{p'}(z_i) + b_w(z_i) + (\delta_{z_i} - 1) \le A_0 + i - 1$.  Setting $m_{\mathrm{excl}}^{(p)} := h_{00}^{(p)} - A_0 - 1$, it follows that $z_i \notin B_{\max}^{(p)}$ for all $1 \le i \le \min(L, m_{\mathrm{excl}}^{(p)})$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item if $m_{\mathrm{excl}}^{(p)} \ge L$, then $B_{\max}^{(p)} \subseteq T \setminus Z \setminus \set{z_*}$ gives $h_{00}^{(p)} \le \abs{B_{\max}^{(p)}} + 1 \le r - L$;
+\item if $1 \le m_{\mathrm{excl}}^{(p)} \le L - 1$, then $h_{00}^{(p)} \le r - m_{\mathrm{excl}}^{(p)} \implies 2h_{00}^{(p)} \le r + A_0 + 1$;
+\item if $m_{\mathrm{excl}}^{(p)} \le 0$, combining $h_{00}^{(p)} \le A_0 + 1$ with $h_{00}^{(p)} \le r - 1$ (from $H(\Hh_p(0,0)) \le 2$ on $T \setminus \set{z_1, z_*}$) gives $2h_{00}^{(p)} \le r + A_0 < r + A_0 + 1$.
+\end{enumerate}
+Because both thresholds $r - L$ and $(r + A_0 + 1)/2$ are independent of $p \in P$, summing over all $k$ coordinates $p \in P$ forces
+\begin{equation}\label{eq:p1-disj}
+\Bigl(\sum_{p \in P} h_{00}^{(p)} \le k(r - L)\Bigr) \;\lor\; \Bigl(2\sum_{p \in P} h_{00}^{(p)} \le k(r + A_0 + 1)\Bigr).
+\end{equation}
+
+\emph{Step 4 (Single-source Farkas closure and termination).}  With $d_1 := \delta_{z_1} \ge 1$, $d_2 := \delta_{z_*} \ge 1$, and $\mathrm{sum\_dp} := \sum_{p \in P} \delta_p \ge 0$, every subcase of $(b_{12}, b_{21}) \neq (0, 0)$ (and the two disjuncts of \eqref{eq:p1-disj} in $(1,0)$) is closed by the explicit nonnegative polynomial Farkas combinations of Table~\ref{tab:farkas-p1} over $k \ge 4,\ L \ge 1,\ r \ge L + 1$, eliminating $t, g, n, A_0$ identically and yielding origin constants $28, 14, 60, 108 > 0$ (and cross-checked \texttt{UNSAT} for $k \ge 4$ vs.\ \texttt{SAT} at $k = 3$ in Z3 \texttt{QF\_NIA}).
+
+By induction from $L = 1$ to $L = r - 1$, we obtain $Z = T$, so $\abs{M_1} \le r - r = 0$, hence $s_1 = 0$ and $\G(\overline{z}) = \G(\overline{z_1}) = \varnothing$ for all $z \in T$.  Thus every set in $\G$ contains all of $T$, giving $\G = \set{T}$ and $g = 1$, contradicting $g \ge n \ge 5$ (\textbf{T4}).
+\end{proof}
+
+\begin{remark}[Sharpness of $k \ge 4$]\label{rem:k4-transition}
+In Branch $(1,0)$ Disjunct~2 of Table~\ref{tab:farkas-p1}, the coefficient of the nonnegative trace sum $sa_1 = \sum_{p \in P} a_p(z_1)$ in $-\sum \lambda_i \mathrm{expr}_i$ is exactly $k^2 - 3k - 2$, which equals $-2 < 0$ at $k = 3$ (matching Z3 \texttt{SAT}) and flips to $+2 > 0$ at $k = 4$, pinpointing the exact transition requiring Lemma~\ref{lem:p1-n21c} ($\abs{K} \ge 4$).
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Structurally bound SymPy Farkas certificates for Pillar~1 (\texttt{standalone\_height5\_audit.py}, $11/11$ certificates matching single-source Z3 \texttt{QF\_NIA}).}
+\label{tab:farkas-p1}
+\begin{tabular}{@{}llp{6.9cm}r@{}}
+\toprule
+System & Branch / Disjunct & Explicit Constraint Multipliers $(\lambda_i, \mathrm{expr}_i)$ & Const \\
+\midrule
+\texttt{s\_n32a} & All $k \ge 3, s \ge 1$ & $1\,\mathrm{eq}_w + 1\,\mathrm{in}_{w,\mathrm{lb}} + 1\,\mathrm{in}_{\mathrm{sdel}} + (k-2)\,\mathrm{in}_{t-g-1} + (s-1)\,\mathrm{in}_{g-r-1}$ & $3$ \\
+\texttt{s\_ft} & All $k \ge 3$ & $1\,\mathrm{eq}_{w,\mathrm{ft}} + 1\,\mathrm{in}_{w,\mathrm{ft}} + 1\,\mathrm{in}_{s_0} + 1\,\mathrm{in}_{h_{p,z}} + 1\,\mathrm{eq}_{g_{p,z}} + 1\,\mathrm{in}_{g_{p,z}} + (k-3)\,\mathrm{in}_{t-g-1}$ & $2$ \\
+\midrule
+\texttt{s\_m1} & $(0,0),\ s_0 \ge 2$ & $\mathrm{eq}_{\mathrm{id0}} + \mathrm{eq}_{\mathrm{ids}} + \mathrm{eq}_{h_0} + \mathrm{eq}_{h_1} + 2\,\mathrm{eq}_n - \mathrm{eq}_{h00,0} - \mathrm{eq}_{h00,1} + \mathrm{eq}_{s_0,s_*} + 2(r - 1 - s_0)$ & $6$ \\
+\texttt{s\_m1} & $(0,0),\ s_0 \le 1$ & $\mathrm{eq}_{\mathrm{id0}} + \mathrm{eq}_{\mathrm{ids}} + \mathrm{eq}_{h_0} + \mathrm{eq}_{h_1} + 2\,\mathrm{eq}_n + \mathrm{eq}_{s_0,s_*} + 2(1 - s_0) + \mathrm{in}_{h_0,\mathrm{ub}} + \mathrm{in}_{h_1,\mathrm{ub}}$ & $4$ \\
+\texttt{s\_m1} & $(0,1)$ & $(k-2)\mathrm{eq}_{\mathrm{id0}} + 2\mathrm{eq}_{\mathrm{ids}} + \mathrm{eq}_{h_0} + \mathrm{eq}_{h_1} + \mathrm{eq}_{\mathrm{hrem}} + k\mathrm{eq}_n + \mathrm{in}_{b21,r} + \mathrm{in}_{h_0,\mathrm{ub}} + \mathrm{in}_{h_1,\mathrm{ub}} + 2(1 - s_*)$ & $6$ \\
+\texttt{s\_m1} & $(1,0)$ & $2\mathrm{eq}_{\mathrm{id0}} + (k-2)\mathrm{eq}_{\mathrm{ids}} + \mathrm{eq}_{h_0} + \mathrm{eq}_{h_1} + \mathrm{eq}_{\mathrm{hrem}} + k\mathrm{eq}_n + \mathrm{in}_{b12,r} + \mathrm{in}_{h_0,\mathrm{ub}} + \mathrm{in}_{h_1,\mathrm{ub}} + 2(1 - s_0)$ & $6$ \\
+\texttt{s\_m1} & $(1,1)$ & $k\mathrm{eq}_{\mathrm{id0}} + k\mathrm{eq}_{\mathrm{ids}} + 2(\mathrm{eq}_{h_0} + \mathrm{eq}_{h_1} + \mathrm{eq}_{\mathrm{hrem}}) + 2k\mathrm{eq}_n + \sum_{j\in\set{0,1,r}}(\mathrm{in}_{b21,j} + \mathrm{in}_{b12,j})$ & $12$ \\
+\midrule
+\texttt{s\_ind} & $(1,1),\ k \ge 4$ & $k\mathrm{eq}_{i_1} + k\mathrm{eq}_{i_2} + 2\mathrm{eq}_{ih} + 2k\mathrm{eq}_n + \mathrm{in}_{ib21} + \mathrm{in}_{ib12} + k(\mathrm{in}_{M_1} + \mathrm{in}_{\mathrm{err}} + \mathrm{in}_{d_1} + \mathrm{in}_{d_2})$ & $28$ \\
+\texttt{s\_ind} & $(0,1),\ k \ge 4$ & $(k-2)\mathrm{eq}_{i_1} + 2\mathrm{eq}_{i_2} + \mathrm{eq}_{ih} + k\mathrm{eq}_n + \mathrm{in}_{ib21} + k\mathrm{in}_{M_1} + 2\mathrm{in}_{\mathrm{err}} + 2(1-s_2) + (k-2)\mathrm{in}_{d_1} + 2\mathrm{in}_{d_2}$ & $14$ \\
+\texttt{s\_ind} & $(1,0)$ Disj.~1 & $(k^2-k)\mathrm{eq}_{i_1} + k\mathrm{eq}_{i_2} + k\mathrm{eq}_{ih} + k^2\mathrm{eq}_n + \mathrm{in}_{ib12} + (k-1)\mathrm{in}_{\mathrm{disj1}} + k\mathrm{in}_{\mathrm{err}} + (k^2-k)(1-s_1+\mathrm{in}_{d_1}) + k\mathrm{in}_{d_2}$ & $60$ \\
+\texttt{s\_ind} & $(1,0)$ Disj.~2 & $(k^2-k)\mathrm{eq}_{i_1} + 2k\mathrm{eq}_{i_2} + 2k\mathrm{eq}_{ih} + 2k^2\mathrm{eq}_n + 2\mathrm{in}_{ib12} + (k-1)\mathrm{in}_{\mathrm{disj2}} - (k^2-k)\mathrm{eq}_{A_0} + 2k(\mathrm{in}_{\mathrm{err}}+\mathrm{in}_{rL}+\mathrm{in}_{d_2}) + 2(k^2-k)(1-s_1) + (k^2-k)\mathrm{in}_{d_1}$ & $108$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pillar 2: Extinction of All-Pairs Full-Top with \texorpdfstring{$\abs{K} \ge 5$}{|K| >= 5}}\label{sec:pillar2}
+
+By Theorem~\ref{thm:p1-n34b}, every $5$-minimal counterexample satisfies the \emph{All-Pairs Full-Top} condition: for all distinct $x, y \in K$, both $C_x = U \setminus \set{x}$ and $T_{xy} = U \setminus \set{x, y}$ belong to $\F$, and $\abs{\F_{xy}} = \abs{\G_{xy}} \ge n - 1$.  We now eliminate $\abs{K} \ge 6$ and $\abs{K} = 5$ across all $r = n - \abs{K} \ge 0$ by exhaustive, Z3-free SymPy Farkas certificates.
+
+\begin{proposition}[\texttt{N33c}: Extinction of $\abs{K} \ge 6$ for all $n, t$]\label{prop:p2-k6}
+Every $5$-minimal counterexample satisfies $\abs{K} \le 5$.
+\end{proposition}
+
+\begin{proof}
+Suppose $\abs{K} \ge 6$, pick any $6$-element critical subset $S \subseteq K$, write $R' := U \setminus S$ and $r' := \abs{R'} = n - 6 \ge 0$, and index the $S$-trace fibers by $z_m := \abs{\set{A \in \F : A \cap S = m}}$ for $m \subseteq S$ (identified with bitmasks $m \in \set{0,\dots,63}$).  Put $W_j := \sum_{\abs{m}=j} z_m$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Fiber bounds:} For $m = S$ ($63$), \textbf{T3(ii)--(iii)} place $\set{U} \disj \set{C_u : u \in R'} \subseteq \F_S$, so $z_{63} \ge r' + 1$.  For $\abs{m} \in \set{4, 5}$, All-Pairs Full-Top gives $U \setminus (S \setminus m) \in \F_m$, so $z_m \ge 1$.  For $\abs{m} \in \set{1, 2}$ (or $m = \varnothing$ when $r' \ge 1$), $\abs{S \setminus m} \ge 4$ yields distinct $x, y \in S \setminus m$ locking the strict $3$-chain $T_{xy} \subsetneq C_x \subsetneq U$ above $\F_m$, so $H(\F_m) \le 2$ and Lemma~\ref{lem:h2-count} gives $z_m \le r' + 1$; at $r' = 0$ ($U = S$), $\varnothing \notin \F$ gives $z_0 = 0$.
+\item \emph{Union-closure and $6$-chain suppression across all $6$ pairs:} First, $z_a, z_b \ge 1 \implies z_{a \cup b} \ge 1$ for $\abs{a},\abs{b} \le 2$.  Second, if $q \subsetneq p$ with $(\abs{q}, \abs{p}) \in \set{(2,3),\allowbreak(1,3),\allowbreak(1,2),\allowbreak(0,3),\allowbreak(0,2),\allowbreak(0,1)}$, $z_p \ge 1$ (say $A_3 \in \F_p$), and $z_q \ge 2$ (say $A_1 \subsetneq M_q := \bigcup \F_q \in \F_q$), then $\abs{S \setminus p} = 6 - \abs{p} \ge 3$ allows us to choose distinct $x, y \in S \setminus p$ together with a \emph{third} critical coordinate $w \in (S \setminus p) \setminus \set{x, y} \subseteq T_{xy} \setminus (M_q \cup A_3)$.  Then $w$ witnesses strict inclusion $(M_q \cup A_3) \subsetneq T_{xy}$, giving the $6$-chain
+\[
+A_1 \subsetneq M_q \subsetneq (M_q \cup A_3) \subsetneq T_{xy} \subsetneq C_x \subsetneq U,
+\]
+contradicting $H(\F) = 5$.  Hence $z_p \ge 1 \implies z_q \le 1$ whenever $q \subsetneq p$, $\abs{p} \le 3$.
+\item \emph{Exhaustive $7$-case SymPy Farkas closure:} Summing the six critical balance identities $\mathrm{bal}_6(i) := \sum_{i \in m} z_m - \sum_{i \notin m} z_m = 0$ ($i \in S$) cancels all $20$ weight-$3$ terms identically:
+\[
+0 = \sum_{i=0}^5 \mathrm{bal}_6(i) = -6z_0 - 4W_1 - 2W_2 + 2W_4 + 4W_5 + 6z_{63},
+\]
+with $2W_4 + 4W_5 + 6z_{63} \ge 30 + 24 + 6(r'+1) = 6r' + 60$.  Partitioning all configurations up to $S_6$ symmetry:
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Case 0 ($r' = 0$):} $z_0 = 0$ and all weight-$1, 2$ fibers are $\le 1$, giving $0 \ge -24 - 30 + 60 = 6 > 0$.
+\item \emph{Case 1 ($r' \ge 1,\ z_0 \ge 2$):} By~(2), all weight-$1, 2$ fibers equal $0$, and $z_0 \le r'+1$, giving $0 \ge -6(r'+1) + 6r' + 60 = 54 > 0$.
+\item \emph{Case 2 ($r' \ge 1,\ z_0 \le 1$, w.l.o.g.\ $z_{\set{0}} \ge 2$):} Union-closure and~(2) force $z_{\set{j}} = 0$ ($j \neq 0$) and $z_e = 0$ for all $15$ edges ($\abs{e}=2$: if $0 \in e$ directly by $6$-chain; if $0 \notin e$ via $\set{0} \cup e$ of weight~$3$), while $z_{\set{0}} \le r'+1$, giving $0 \ge -6 - 4(r'+1) + 6r' + 60 = 2r' + 50 \ge 52$.
+\item \emph{Cases 3--6 ($r' \ge 1,\ z_0 \le 1,\ \forall i\ z_{\set{i}} \le 1$):} Let $M := \set{e : \abs{e}=2,\ z_e \ge 2}$.  Any two distinct $e_1, e_2 \in M$ must be vertex-disjoint (otherwise $\abs{e_1 \cup e_2}=3$ with $z_{e_1 \cup e_2} \ge 1$ forces $z_{e_1} \le 1$), so $M$ is a matching in $K_6$ of size $\abs{M} \in \set{0, 1, 2, 3}$.  Any $e \in M$ forces $z_{\set{k}} = 0$ for $k \notin e$ and $z_{e'} = 0$ for every weight-$2$ edge $e'$ intersecting $e$ in one vertex.  Across $\abs{M} = 0, 1, 2, 3$, \texttt{standalone\_height5\_audit.py} verifies exact structurally bound Farkas certificates yielding strictly positive lower bounds $6r' \ge 6$, $4r' + 32 \ge 36$, $2r' + 48 \ge 50$, and $48$ (origin constants $[6, 54, 52, 6, 36, 50, 48]$), independently confirmed \texttt{UNSAT} in Z3 \texttt{QF\_LIA}.
+\end{itemize}
+\end{enumerate}
+\end{proof}
+
+To eliminate $\abs{K} = 5$, we establish three self-contained structural lemmas valid for all $r \ge 0$ and then close every parity case in SymPy.
+
+\begin{lemma}[\texttt{N15d}: $z_0 \le 1$ for $\abs{K} \in \set{4, 5}$]\label{lem:p2-n15d}
+In an All-Pairs Full-Top $5$-minimal counterexample with $\abs{K} = s \in \set{4, 5}$ and $r = n - s \ge 1$, the $K$-avoiding fiber satisfies $z_0 := \abs{\F_0} \le 1$ (at $r = 0$, $z_0 = 0$).
+\end{lemma}
+
+\begin{proof}
+Suppose $z_0 \ge 2$ at $r \ge 1$, and pick $X_1 \subsetneq M_0 := \bigcup \F_0 \in \F_0$.  For every two-element subset $\set{a, b} \subseteq K$, $T_{ab} = U \setminus \set{a, b} \in \F$ satisfies $\abs{T_{ab} \cap K} = s - 2 \ge 2$.  If any $J \in \J(\F)$ contained in $T_{ab}$ had $\varnothing \neq J \cap K \subsetneq K \setminus \set{a, b}$, then $X_1 \subsetneq M_0 \subsetneq (M_0 \cup J) \subsetneq T_{ab} \subsetneq C_a \subsetneq U$ would be a $6$-chain contradicting $H(\F) = 5$.  Hence every $J \in \J(\F)$ with $J \subseteq T_{ab}$ and $J \cap K \neq \varnothing$ must satisfy $J \cap K = K \setminus \set{a, b}$.  Applying Lemma~\ref{lem:ji-rho}(1) to $T_{ab}$ yields one such $J_{ab} \in \J(\F)$.  Then $\set{J_{01}, J_{34}}$ (for $s = 5$) or $\set{J_{01}, J_{23}}$ (for $s = 4$) covers $K$ with two join-irreducibles, contradicting $\rho_c(\F) \ge 3$ (Lemma~\ref{lem:ji-rho}(2)).
+\end{proof}
+
+\begin{lemma}[\texttt{n16b}: Heavy-singleton isolation at $\abs{K} = 5$]\label{lem:p2-n16b}
+When $\abs{K} = 5$, if $z_{\set{i}} \ge 2$ for some $i \in K$, then $z_{\set{j}} = z_{\set{i, j}} = 0$ for every $j \in K \setminus \set{i}$.
+\end{lemma}
+
+\begin{proof}
+Pick $X_1 \subsetneq M_i := \bigcup \F_{\set{i}}$ in $\F_{\set{i}}$.  If $E \in \F_{\set{j}} \cup \F_{\set{i,j}}$ existed for some $j \neq i$, choosing distinct $a, b, d \in K \setminus \set{i, j}$ yields the $6$-chain $X_1 \subsetneq M_i \subsetneq (M_i \cup E) \subseteq U \setminus \set{a, b, d} \subsetneq T_{ab} \subsetneq C_a \subsetneq U$, contradicting $H(\F) = 5$.
+\end{proof}
+
+\begin{lemma}[\texttt{N20(a)}: Bipartite connected-component overlap bound]\label{lem:p2-n20a}
+Let $\abs{K} \in \set{4, 5}$ and $r = n - \abs{K} \ge 0$.  For all $p, q \subseteq K$ with $\abs{p}, \abs{q} \le 2$, $p \cup q \notin \set{p, q}$, and $\abs{K \setminus p}, \abs{K \setminus q} \ge 3$,
+\[
+z_{p \cup q} \ge z_p + z_q - r - 1.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\abs{K \setminus p}, \abs{K \setminus q} \ge 3$, $H(\F_p), H(\F_q) \le 2$ and $z_p, z_q \le r + 1$.  The bound is trivial if $z_p = 0$ or $z_q = 0$.  Assume $z_p, z_q \ge 1$ and pass to complements on $R := U \setminus K$: $\A := \overline{\F}_p$, $\B := \overline{\F}_q$, and $\Ccal := \overline{\F}_{p \cup q} \subseteq 2^R$.  Union-closure implies that the elementwise intersection family satisfies $\set{X \cap Y : X \in \A,\ Y \in \B} \subseteq \Ccal$.  Because $\A, \B$ are intersection-closed of height $\le 2$, let $M_A := \bigcap \A$ and $M_B := \bigcap \B$; the remaining members have the form $M_A \disj D_\alpha$ and $M_B \disj E_\beta$, where $\set{D_\alpha}$ are nonempty pairwise disjoint subsets of $R \setminus M_A$ and $\set{E_\beta}$ are nonempty pairwise disjoint subsets of $R \setminus M_B$.
+
+Put $U' := R \setminus (M_A \cup M_B)$ and $u' := \abs{U'}$.  Suppose exactly $a''$ sets $D_\alpha$ lie inside $U'$ and $b''$ sets $E_\beta$ lie inside $U'$.  We obtain four disjoint collections inside $\Ccal$ (starting from $M_0 := M_A \cap M_B \in \Ccal$):
+(i) $M_0$ itself ($1$ set);
+(ii) the $z_p - 1 - a''$ sets $D_\alpha$ meeting $M_B \setminus M_A$, whose intersections with $M_B$ yield pairwise disjoint nonempty increments $D_\alpha \cap (M_B \setminus M_A)$ above $M_0$;
+(iii) symmetrically, $z_q - 1 - b''$ sets $E_\beta$ yielding pairwise disjoint nonempty increments $E_\beta \cap (M_A \setminus M_B)$ above $M_0$;
+(iv) let $H$ be the bipartite intersection graph between the $a''$ subsets $D_\alpha \subseteq U'$ and the $b''$ subsets $E_\beta \subseteq U'$ with an edge whenever $D_\alpha \cap E_\beta \neq \varnothing$.  Distinct edges $(\alpha, \beta)$ give distinct sets $M_0 \disj (D_\alpha \cap E_\beta) \in \Ccal$.  Moreover, vertices of distinct connected components of $H$ have disjoint nonempty footprints in $U'$, so $(a'' + b'') - \abs{E(H)} \le \mathrm{cc}(H) \le u'$, giving $\abs{E(H)} \ge a'' + b'' - u'$.
+Summing all four disjoint counts gives
+\[
+z_{p \cup q} \ge 1 + (z_p - 1 - a'') + (z_q - 1 - b'') + (a'' + b'' - u') = z_p + z_q - u' - 1 \ge z_p + z_q - r - 1. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Complete $\abs{K} = 5$ extinction across all $r \ge 0$]\label{thm:p2-k5}
+Every $5$-minimal counterexample satisfies $\abs{K} \le 4$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\abs{K} = 5$ ($K = \set{0,\dots,4}$), $r := n - 5 \ge 0$, and $W_j := \sum_{\abs{p}=j} z_p$.  Summing the five balance identities $\mathrm{bal}_5(i) = 0$ ($i \in K$) gives $5z_0 + 3W_1 + W_2 = W_3 + 3W_4 + 5z_{31}$, with $z_p \ge 1$ ($\abs{p} \in \set{3,4}$) and $z_{31} \ge r + 1$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{$r = 0$:} $z_0 = 0$, $W_1 \le 5$, $W_2 \le 10$ give $5W_0 + 3W_1 + W_2 \le 25 < 30 \le W_3 + 3W_4 + 5z_{31}$ (SymPy Farkas constant $5$).
+\item \emph{$r \ge 1$, Case 1 (some $z_{\set{i}} \ge 2$, w.l.o.g.\ $z_{\set{0}} \ge 2$):} By Lemma~\ref{lem:p2-n16b}, $z_{\set{j}} = z_{\set{0,j}} = 0$ for all $j \in \set{1..4}$.  Evaluating the structurally bound SymPy Farkas combination
+\begin{align*}
+&-\Bigl(4\,\mathrm{bal}_5(0) + 7\sum_{j=1}^4 \mathrm{bal}_5(j)\Bigr) + 32(1 - z_0) + 18\sum_{j=1}^4 (-z_{\set{j}}) + 10\sum_{j=1}^4 (-z_{\set{0,j}}) \\
+&\quad + 4\!\!\sum_{\substack{e \subseteq \set{1..4}\\ \abs{e}=2}}\!\!(z_{\set{0}\cup e} - z_{\set{0}} - z_e + r + 1) + 10\!\!\sum_{\substack{\abs{p}=3\\ 0 \notin p}}\!\!(z_p - 1) \\
+&\quad + 18\!\!\sum_{\substack{\abs{p}=4\\ 0 \in p}}\!\!(z_p - 1) + 24(z_{30}-1) + 32(z_{31}-r-1)
+\end{align*}
+(using Lemma~\ref{lem:p2-n15d} and the $6$ Lemma~\ref{lem:p2-n20a} pairs $(\set{0}, e)$) cancels all $32$ fiber variables identically to yield $0 \le -(8r + 112) \le -120 < 0$ (origin constant $120$).
+\item \emph{$r \ge 1$, Case 2 ($z_{\set{i}} \le 1$ for all $i \in K$):} Summing Lemma~\ref{lem:p2-n20a} over all $30$ overlapping pairs $\set{p, q}$ of size-$2$ edges ($\abs{p \cap q} = 1$) gives $\sum_{30}(z_{p \cup q} - z_p - z_q + r + 1) = 3W_3 - 6W_2 + 30(r+1)$, yielding the exact SymPy sandwich identity
+\begin{multline}\label{eq:p2-k5-sandwich}
+6\sum_{i=0}^4 \mathrm{bal}_5(i)
+= 30(1-z_0) + 18\sum_{i=0}^4(1-z_{\set{i}}) + 3\sum_{\abs{p}=3}(z_p - 1) + 18\sum_{\abs{p}=4}(z_p - 1) \\
++ 30(z_{31} - r - 1) + \sum_{\text{30 pairs}}(z_{p \cup q} - z_p - z_q + r + 1) = 0.
+\end{multline}
+Since all $6$ slack groups are nonnegative with strictly positive coefficients, every slack equals $0$: $z_0 = 1$, $z_{\set{i}} = 1$, $z_{\mathrm{wt}=3} = 1$, $z_{\mathrm{wt}=4} = 1$, $z_{31} = r + 1$, $t = 3r + 16$, and $z_p + z_q = r + 2$ on all $30$ overlapping edge pairs.  Solving $z_{\set{0,1}} + z_{\set{0,2}} = z_{\set{0,1}} + z_{\set{1,2}} = z_{\set{0,2}} + z_{\set{1,2}} = r + 2$ on a triangle forces $2z_e = r + 2$ for every edge, eliminating all odd $r \ge 1$!
+\item \emph{Even $r \ge 2$ elimination:} Double-counting avoidances gives $\sum_p \Sigma(\overline{\F}_p) \ge rt = 3r^2 + 16r$.  Because $\F_0$ is singleton-free with $z_0 = 1$, $\Sigma_0 \le r - 2$; each of the $5$ weight-$1$ fibers satisfies $\Sigma_p \le r - 1$; each of the $10$ weight-$2$ fibers has height $\le 2$ (minimal complement of size $m_0 \le r - (z_p - 1)$ plus $z_p - 1$ disjoint complements summing to $\le r - m_0$, giving $\Sigma_p \le (z_p - 1)m_0 + r \le r z_p - (z_p - 1)^2 \le r^2/4 + r$ for $z_p = (r+2)/2$); and weight-$3,4$ fibers contain coatoms $C_x$, giving $\Sigma_p = 0$.  Hence the top fiber must satisfy $\Sigma_{31} = r + S \ge r^2/2 + 7$, so $S \ge M(r) := r^2/2 - r + 7$.  By Proposition~\ref{prop:p3-n35b} below (proved directly from \textbf{T0, T3} and Lemma~\ref{lem:ji-rho}(2) without using $\abs{K} \le 4$), $b = r - a \le r$ and $M(r)(M(r) - r) \le S(S - r) \le S(S - b) \le a(a - 1)b \le \frac{4}{27} r^3$.  In SymPy, substituting $r = 2 + u$ ($u \ge 0$) yields
+\[
+27\cdot 4\, M(r)(M(r) - r) - 16r^3 = 27u^4 + 38u^3 + 552u^2 + 348u + 3652 > 0,
+\]
+a contradiction for all $r \ge 2$.
+\end{enumerate}
+By Proposition~\ref{prop:p2-k6} and Theorem~\ref{thm:p2-k5}, every $5$-minimal counterexample is All-Pairs Full-Top with $\abs{K} \in \set{3, 4}$.
+\end{proof}
+
+\section{Pillar 3: Analytic Extinction of \texorpdfstring{$\abs{K} \in \set{3, 4}$}{|K| in {3, 4}} for All \texorpdfstring{$r \ge 24$}{r >= 24}}\label{sec:pillar3}
+
+Let $\abs{K} = s_{\mathrm{crit}} \in \set{3, 4}$ and $r := n - s_{\mathrm{crit}}$.  For each $K$-trace $p \subseteq K$, define the complement family $\overline{\F}_p \subseteq 2^R$ ($R := U \setminus K$) and the \emph{avoidance surplus}
+\[
+\Delta_p := \Sigma(\overline{\F}_p) - \frac{r}{2} z_p.
+\]
+Because $f(u) \le t$ for every $u \in R$, double counting non-incidences over $R \times \F$ gives $\sum_{p \subseteq K} \Sigma(\overline{\F}_p) \ge rt = \frac{r}{2} \sum_{p \subseteq K} z_p$, hence $\sum_{p \subseteq K} \Delta_p \ge 0$.
+
+\begin{lemma}[\texttt{N35(a)}: Universal $r^2/16$ surplus law for $H \le 3$ intersection-closed fibers]\label{lem:p3-n35a}
+Let $\A \subseteq 2^{[r]}$ be intersection-closed with $\varnothing \in \A$, $H(\A) \le 3$, and $\abs{\A} = z \ge 1$.  Define $\sigma_{\mathrm{ic}}(r, z)$ by $\sigma_{\mathrm{ic}}(r, 1) := 0$, $\sigma_{\mathrm{ic}}(r, 2) := r$, and for $z \ge 3$ as the maximum of $r + b(r - b)$ (if $b = z - 2 \le r - 1$, $a = 1$) and $r + d_1 s_1 + \min(d_1, b + 1 - d_1)(r - s_1)$ over $2 \le a \le \min(r, z - 1)$, $b = z - 1 - a$, $0 \le d_1 \le \min(b, r - 1)$, $s_1 = r - \max(d_1, a - 1) \ge 1$.  Then
+\[
+\Sigma(\A) \le \sigma_{\mathrm{ic}}(r, z) \le \frac{r}{2} z + \frac{r^2}{16}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $z = 1$ ($\A = \set{\varnothing}$), $\Sigma(\A) = 0 \le r/2 + r^2/16$.  Assume $z \ge 2$, and let $\A_1 = \set{A_1, \dots, A_a}$ ($a \ge 1$) be the rank-$1$ atoms (minimal nonempty members of $\A$, pairwise disjoint of sizes $s_i \ge 1$, $\sum s_i \le r$) and $\A_2$ the $b = z - 1 - a$ rank-$2$ sets ($H(\A) \le 3$ prevents rank~$\ge 3$).  Set $d_i := \abs{\set{B \in \A_2 : A_i \subseteq B}}$ with $d_1 \ge \cdots \ge d_a$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If distinct $B, B' \in \A_2$ both contain $A_1$, then $B \cap B' = A_1$ (else $\varnothing \subsetneq A_1 \subsetneq B \cap B' \subsetneq B$ violates $H(\A) \le 3$), so $\set{B \setminus A_1 : A_1 \subseteq B \in \A_2}$ are pairwise disjoint nonempty sets in $[r] \setminus A_1$, giving $d_1 \le r - s_1$, hence $s_1 \le r - \max(d_1, a - 1)$.
+\item Likewise, any two distinct atoms share at most one rank-$2$ superset, so $d_1 + d_2 \le b + 1$ (if $a \ge 2$), giving $d_2 \le \min(d_1, b + 1 - d_1)$.  Furthermore, every non-atom $x \in [r] \setminus \bigcup \A_1$ belongs to at most one rank-$2$ set: if $x \in B \cap B'$ for distinct $B, B' \in \A_2$, then $B \cap B' \subsetneq B$ has rank~$\le 1$ and contains $x$, so $B \cap B'$ must be a rank-$1$ atom containing $x$, contradiction.
+\end{enumerate}
+Summing element occurrences across $\A_1$ (total $\le r$) and $\A_2$ gives $\Sigma(\A) \le r + b(r - b)$ when $a = 1$ (with $\Delta = \frac{r^2}{16} - (b - \frac{r}{4})^2$), and $\Sigma(\A) \le r + d_1 s_1 + d_2 (r - s_1) \le r + d_1(r - d_1) + d_1 d_2$ when $a \ge 2$, using $s_1 \le r - d_1$ and $d_1 \ge d_2$.  Since $z \ge 1 + a + \max(d_1, d_1 + d_2 - 1)$ (every rank-$2$ set contains an atom, as $A_1$ only covers $d_1$, or by rank-$1$ atom uniqueness on non-atoms), substituting $z \ge 3 + d_1 + d_2 - 1$ (or $d_2 = 0 \implies z \ge 2 + d_1$) yields:
+\begin{itemize}[leftmargin=1.6em]
+\item $d_2 = 0$: $\Sigma - \frac{r}{2} z \le -\frac{r}{2} + d_1(\frac{r}{2} - d_1) \le \frac{r^2}{16} - \frac{r}{2}$;
+\item $1 \le d_2 \le d_1 - 1$: $\Sigma - \frac{r}{2} z \le (d_1 - d_2)(\frac{r}{2} - d_1) = \frac{(r - 2d_2)^2}{16} - (d_1 - \frac{r + 2d_2}{4})^2$ when $2d_2 < r$, and $\le 0$ when $2d_2 \ge r$ (since $d_1 > d_2 \ge r/2$), while $2 \le 2d_2 \le 2r - 4$ implies $\abs{r - 2d_2} < r$;
+\item $d_2 = d_1$: $\Sigma \le r + d_1 r = \frac{r}{2}(2 + 2d_1) \le \frac{r}{2} z$.
+\end{itemize}
+All four SymPy identities pass identically, and exhaustive CP-SAT over $r \in \set{4, 5}$ confirms $\sigma_{\mathrm{ic}}(r, z)$ dominates every height-$3$ intersection-closed family.
+\end{proof}
+
+\begin{proposition}[\texttt{N35(b)}: Top-fiber singleton atoms and Cauchy--Schwarz bound]\label{prop:p3-n35b}
+In any All-Pairs Full-Top $5$-minimal counterexample (with \textbf{T0, T3(ii)--(iii)} and $\rho_c(\F) \ge 3$ from Lemma~\ref{lem:ji-rho}(2)):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $H(\overline{\F}_K) \le 3$ and $\varnothing \in \overline{\F}_K$.
+\item Every rank-$1$ atom of $\overline{\F}_K$ is a singleton $\set{u}$ ($1 \le a \le r$).
+\item Setting $W_{\mathrm{na}} := R \setminus \bigcup \A_1$ ($\abs{W_{\mathrm{na}}} = r - a$), the map $w \mapsto \overline{C}_w := R \setminus (C_w \cap R)$ is a bijection from $W_{\mathrm{na}}$ onto a subset of the rank-$2$ sets $\A_2$.  Hence $b := z_K - 1 - a \ge r - a$ and $\Sigma(\overline{\F}_K) = r + S$, where $S := \sum_{B \in \A_2} \abs{B \cap \bigcup \A_1}$.
+\item Writing $k_j := \abs{B_j \cap \bigcup \A_1}$ for $B_1, \dots, B_b \in \A_2$, we have $\sum_{j=1}^b \binom{k_j}{2} \le \binom{a}{2}$, hence $S(S - b) \le a(a - 1)b$ and
+\[
+\Sigma(\overline{\F}_K) \le \sigma_{\mathrm{top}}(r, z_K) := \max_{\substack{1 \le a \le r \\ b = z_K - 1 - a \ge r - a}} \Bigl(r + \min\Bigl(ab,\ \Bigl\lfloor \frac{b + \sqrt{b^2 + 4a(a - 1)b}}{2} \Bigr\rfloor\Bigr)\Bigr).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), given any strict chain $X_1 \subsetneq \cdots \subsetneq X_m$ in $\F_K$, pick a minimal subset $\set{J_1, \dots, J_q} \subseteq \set{J \in \J(\F) : J \subseteq X_1}$ covering $K$ (which exists by Lemma~\ref{lem:ji-rho}(1)).  By $\rho_c(\F) \ge 3$, $q \ge 3$; minimality forces $J_1 \subsetneq J_1 \cup J_2$, and $q \ge 3$ forces $(J_1 \cup J_2) \cap K \subsetneq K \subseteq X_1$, hence $J_1 \cup J_2 \subsetneq X_1$.  Extending downward gives $J_1 \subsetneq (J_1 \cup J_2) \subsetneq X_1 \subsetneq \cdots \subsetneq X_m$, so $m + 2 \le 5$ and $H(\overline{\F}_K) = H(\F_K) \le 3$; $U \in \F_K$ gives $\varnothing \in \overline{\F}_K$.
+
+For~(2), for each $u \in R$, \textbf{T3(iii)} gives $K \subseteq C_u$, so $\overline{C}_u \in \overline{\F}_K \setminus \set{\varnothing}$.  If an atom $A \in \A_1$ contained two distinct elements $u \neq v$, then $u \in A \cap \overline{C}_u$ and minimality of $A$ force $A \subseteq \overline{C}_u$, hence $v \notin C_u \implies C_u \subseteq C_v$ by \textbf{T3(i)}, and symmetrically $C_v \subseteq C_u$, contradicting \textbf{T3(ii)}.  Thus every atom is a singleton $\set{u}$.  (Unlike critical elements, noncritical $u \in R$ may have rank-$2$ $\overline{C}_u$, so $a$ ranges over $\set{1,\dots,r}$ and cannot be assumed equal to $r$.)
+
+For~(3), for any $w \in W_{\mathrm{na}}$, $\overline{C}_w$ contains $w$ and cannot be rank~$1$, so $\overline{C}_w \in \A_2$.  Moreover: (i) no $B \in \A_2$ contains two distinct $u, v \in W_{\mathrm{na}}$, else $\overline{C}_u = B = \overline{C}_v$ (since $\overline{C}_u \subseteq B$ and $\overline{C}_u \notin \A_1$); (ii) by Lemma~\ref{lem:p3-n35a}(2), each $w \in W_{\mathrm{na}}$ lies in at most one rank-$2$ set, namely $\overline{C}_w$.  Hence $w \mapsto \overline{C}_w$ is a bijection onto $r - a$ distinct sets in $\A_2$, forcing $b \ge r - a$ and giving each $w \in W_{\mathrm{na}}$ weight~$1$ in $\Sigma(\overline{\F}_K)$ alongside $a$ from the singletons, so $\Sigma(\overline{\F}_K) = a + (r - a) + S = r + S$.
+
+For~(4), by Lemma~\ref{lem:p3-n35a}(2), every pair of singleton atoms lies in at most one rank-$2$ set, so $\sum_{j=1}^b \binom{k_j}{2} \le \binom{a}{2}$, i.e., $\sum_{j=1}^b k_j^2 - S \le a(a - 1)$.  Cauchy--Schwarz ($S^2 \le b \sum k_j^2$) gives $S^2 - bS \le a(a - 1)b$, whose nonnegative integer root gives $S \le \lfloor (b + \sqrt{b^2 + 4a(a-1)b})/2 \rfloor$ (alongside $k_j \le a$).
+\end{proof}
+
+\begin{remark}[Load-bearing necessity of $\rho_c(\F) \ge 3$]\label{rem:rho-negative-controls}
+To confirm that $\rho_c(\F) \ge 3$ is genuinely load-bearing in Proposition~\ref{prop:p3-n35b}, \texttt{standalone\_height5\_audit.py} exhibits and mechanically verifies via \texttt{\_assert\_structural\_n35b\_family} two structural witnesses on $n = 7,\ \abs{K} = 3,\ r = 4$ satisfying \textbf{T0}, $H(\F) = 5$, separation, no singletons, All-Pairs Full-Top on $K$, $d_{xy} \ge n - 1 = 6$, and pairwise distinct $C_u \in \F_K$ (relaxing only \textbf{T2}-criticality):
+at $\rho_c = 1$ ($\abs{\F} = 19,\ z_K = 8$), $\Sigma(\overline{\F}_K) = 13 > 11 = \sigma_{\mathrm{top}}(4, 8)$;
+at $\rho_c = 2$ ($\abs{\F} = 19,\ z_K = 5$), $\Sigma(\overline{\F}_K) = 8 > 7 = \sigma_{\mathrm{top}}(4, 5)$.
+\end{remark}
+
+\begin{theorem}[\texttt{N35(c)}: Asymptotic extinction for all $r \ge 24$]\label{thm:p3-n35c}
+No All-Pairs Full-Top $5$-minimal counterexample with $\abs{K} \in \set{3, 4}$ exists for any $r = n - \abs{K} \ge 24$ and any $t \in \mathbb{N}$.
+\end{theorem}
+
+\begin{proof}
+We establish a unified bound $0 \le 8\sum_{p \subseteq K} \Delta_p \le 3r^2 + 4r - 16 + 8\Delta_K$ valid for all $r \ge 4$ in both orbits $\abs{K} = 3$ and $\abs{K} = 4$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Intermediate fibers ($H(\overline{\F}_p) \le 3$):}
+  \begin{itemize}[leftmargin=1.6em]
+  \item For $\abs{K} = 3$, there are $6$ intermediate fibers: the $3$ weight-$1$ fibers lie strictly below $C_y \subsetneq U$ ($y \in K \setminus p$), and each of the $3$ weight-$2$ coatom fibers $p = K \setminus \set{x}$ has $H(\F_p) \le 3$ because every $J \in \J(\F)$ satisfies $\abs{J \cap K} \le 1 < 2$ ($\rho_c \ge 3$), forcing every $A_1 \in \F_p$ to strictly contain some $J_1 \in \J(\F)$ while $A_m \subsetneq U$.
+  \item For $\abs{K} = 4$, there are $14$ intermediate fibers: the $4$ weight-$1$ fibers and $4$ weight-$3$ coatom fibers cancel below (note every weight-$3$ coatom fiber also satisfies $H(\F_p) \le 3$ because $\rho_c \ge 3$ forces $\abs{J \cap K} \le 2 < 3$, giving $J_1 \subsetneq A_1 \subsetneq \cdots \subsetneq A_m \subsetneq U$, which validates the height-$3$ bounds on weight-$3$ fibers in Pillar~4); the $6$ weight-$2$ fibers lie below $C_x \subsetneq U$ ($x \in K \setminus p$).
+  \end{itemize}
+  By Lemma~\ref{lem:p3-n35a}, the $6$ remaining intermediate fibers in both orbits contribute at most $6 \cdot (r^2 / 16) = \frac{3}{8}r^2$ to $\sum \Delta_p$.
+\item \emph{Bottom fiber $p = \varnothing$:}
+  \begin{itemize}[leftmargin=1.6em]
+  \item For $\abs{K} = 4$ ($r \ge 1$), Lemma~\ref{lem:p2-n15d} ($z_0 \le 1$) and no singletons give $\Sigma_0 \le (r - 2)z_0$, hence $8\Delta_0 \le (4r - 16)z_0 \le 4r - 16$ for all $r \ge 4$.
+  \item For $\abs{K} = 3$ (all $r \ge 1$ give $\Sigma_0 \le r$, hence $8\Delta_0 \le 4r - 16$ for all $r \ge 4$): if $z_0 = 0$ then $\Delta_0 = 0$; if $z_0 = 1$ then $\Sigma_0 \le r - 2 \implies 8\Delta_0 \le 4r - 16$; if $z_0 \ge 2$, take $X_1 \subsetneq M_0 := \bigcup \F_0 \in \F_0$.  Should any $u \in R \setminus M_0$ exist, \textbf{T3(iii)} ($0 \in C_u$) and Lemma~\ref{lem:ji-rho}(1)--(2) yield $J \in \J(\F)$ with $J \subseteq C_u$ and $J \cap K = \set{0}$, giving the $6$-chain $X_1 \subsetneq M_0 \subsetneq (M_0 \cup J) \subsetneq T_{12} \subsetneq C_1 \subsetneq U$.  Hence $M_0 = R$ ($\varnothing \in \overline{\F}_0$) and $H(\overline{\F}_0) \le 2$, so $\Sigma_0 \le r$ and $8\Delta_0 \le 8r - 4r(2) = 0 \le 4r - 16$.
+  \end{itemize}
+\item \emph{Exact zero-excess cancellation of weights $1$ and $3$ at $\abs{K} = 4$:} Setting $W_j := \sum_{\abs{p}=j} z_p$, critical balance yields $W_1 = W_3 + 2z_{15} - 2z_0$.  With $d_3 := W_3 - 4 \ge 0$, $d_4 := z_{15} - (r + 1) \ge 0$, and $e_0 := 1 - z_0 \in \set{0, 1}$, we have $W_1 = 2r + 4 + d_3 + 2d_4 + 2e_0 \ge 4$.  Let $k := \abs{\set{p : \abs{p}=1,\ z_p \ge 1}} \in \set{1..4}$.  Since each active weight-$1$ fiber has $H(\F_p) \le 2$ (hence $\Sigma_p \le z_p r - (z_p - 1)^2$ by the height-$2$ complement bound), Cauchy--Schwarz and $(W_1 - k)^2/k \ge (W_1 - 4)^2/4$ (confirmed in SymPy for $k \in \set{1..4}$ as $(4-k)(W_1^2 - 4k)/(4k) \ge 0$), together with $\Sigma_p \le r(z_p - 1)$ on weight-$3$ coatom fibers (which contain $C_x$), yield the exact SymPy identity
+\[
+\sum_{\abs{p}=1} \Delta_p + \sum_{\abs{p}=3} \Delta_p \le \frac{r W_1}{2} - \frac{(W_1 - 4)^2}{4} + \frac{r d_3}{2} - 2r = -r(d_4 + e_0) - \frac{(d_3 + 2d_4 + 2e_0)^2}{4} \le 0.
+\]
+\end{enumerate}
+Consequently, for $r \ge 4$ in both $\abs{K} = 3$ and $\abs{K} = 4$, we must have $0 \le 3r^2 + 4r - 16 + 8\Delta_K$.  Write $z_K = 1 + a + b$ with $b = r - a + d$ ($d \ge 0$) as in Proposition~\ref{prop:p3-n35b}, and set $L := r^2 - 8r + 4rd$ (so $L - 4b = 4a + 4d(r - 1) + r(r - 12) > 0$ for all $r \ge 13$).  Using $1 + a + b = 1 + r + d$, we have $8\Delta_K = 8(r + S) - 4r(1 + r + d) = 8S - 4r^2 + 4r - 4rd$, so $3r^2 + 4r - 16 + 8\Delta_K = 8S - L - 16 \ge 0$.  Hence $8S \ge L + 16 > L$, giving $2S - b > \frac{L - 4b}{4} > 0$ and therefore
+\[
+\frac{L^2 - 8Lb}{16} + b^2 = \frac{(L - 4b)^2}{16} < (2S - b)^2 \le b^2 + 4a(a - 1)b
+\]
+by Proposition~\ref{prop:p3-n35b}(4).  Canceling $b^2$ from both sides yields
+\[
+P(r, a, d) := L(L - 8b) - 64a(a - 1)b = c_0(r, a) + c_1(r, a)d + c_2(r)d^2 < 0.
+\]
+In SymPy: $c_2(r) = 16r(r - 2) > 0$, $\partial_a^2 c_1 = -128 < 0$ (concave in $a \in [1, r]$), $27 c_0(r, a) \ge 27 L_0(L_0 - 8r) - 256 r^3$ (using $4r^3 - 27a^2(r - a) = (2r - 3a)^2(r + 3a) \ge 0$ and $L_0 := r^2 - 8r$), and the shifted expansions of $27L_0(L_0 - 8r) - 256r^3$, $c_1(r, 1)$, and $c_1(r, r)$ at $r = 30 + u$ have strictly positive coefficients, proving $P(r, a, d) > 0$ for all $r \ge 30$.
+
+Finally, for $r \in \set{24,\dots,29}$, Proposition~\ref{prop:p3-n35b}(3) gives exactly $r - a$ rank-$2$ sets containing a non-atom, while every pure-atom rank-$2$ set contains at least two atoms and any two atoms share at most one rank-$2$ set, giving the finite upper bound $b \le (r - a) + \binom{a}{2} \le \binom{r}{2} + r$.  Exact integer evaluation over all $1 \le a \le r$ and $r - a \le b \le \binom{r}{2} + r$ yields $\max(3r^2 + 4r - 16 + 8\Delta_K)$ equal to $[-16, -33, -52, -73, -96, -121] < 0$ for $r = 24, 25, 26, 27, 28, 29$.
+\end{proof}
+
+\section{Pillar 4: Two-Orbit Classification and Dual-Solver Finite Closure (\texorpdfstring{$r \le 23$}{r <= 23})}\label{sec:pillar4}
+
+By Theorem~\ref{thm:p1-n34b}, Theorem~\ref{thm:p2-k5}, and Theorem~\ref{thm:p3-n35c}, any remaining $5$-minimal counterexample must be All-Pairs Full-Top with either $\abs{K} = 3$ and $5 \le n \le 26$ ($2 \le r \le 23$), or $\abs{K} = 4$ and $5 \le n \le 27$ ($1 \le r \le 23$).
+
+\subsection{Completeness of the two-orbit classification at \texorpdfstring{$\abs{K} = 4$}{|K| = 4}}
+
+\begin{proposition}[Two-orbit classification at $\abs{K} = 4$]\label{prop:p4-orbits}
+Assume $\abs{K} = 4$ ($K = \set{0, 1, 2, 3}$, indexed as bitmasks $1, 2, 4, 8$) in a $5$-minimal counterexample.  Define the edge graph of two-critical join-irreducibles by
+\[
+E(\F) := \Bigl\{e \in \binom{K}{2} : \exists J \in \J(\F),\ J \cap K = e\Bigr\}.
+\]
+Up to permuting $K$, every valid $\F$ (including all $\rho_c(\F) = 4$ configurations) embeds into at least one of the two edge-prohibition orbits:
+\begin{itemize}[leftmargin=1.8em]
+\item \texttt{K4\_Star}: $E(\F) \subseteq \set{\set{0,1}, \set{0,2}, \set{0,3}}$ (no leaf-leaf edges $\set{6, 10, 12}$);
+\item \texttt{K4\_Triangle}: $E(\F) \subseteq \set{\set{0,1}, \set{0,2}, \set{1,2}}$ (no edges $\set{9, 10, 12}$ incident to bit $8$).
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:ji-rho}(2), $\rho_c(\F) \ge 3$, so every $J \in \J(\F)$ satisfies $\abs{J \cap K} \le 2$ and $E(\F)$ cannot contain two vertex-disjoint edges $e_1 \disj e_2 = K$ (which would cover $K$ with two join-irreducibles).  Enumerating all $2^6 = 64$ subgraphs of $K_4$, there are exactly $27 = 1 + 6 + 12 + 4 + 4$ $2K_2$-free graphs ($1$ empty, $6$ single-edge, $12$ paths $P_3$, $4$ stars $K_{1,3}$, and $4$ triangles $K_3$), and the $19$ sparse graphs with $\le 2$ edges (covering every $\rho_c = 4$ case) are each subgraphs of both a $K_{1,3}$ and a $K_3$.  Because every quotient constraint in \textbf{G4} below uses only the \emph{absence} of certain edges from $E(\F)$ (never assuming edges of the host orbit are realized), relabeling $K$ places every $5$-minimal counterexample into \texttt{K4\_Star} or \texttt{K4\_Triangle}.
+\end{proof}
+
+\subsection{Self-contained mathematical proofs of constraint groups \textbf{G1--G4}}\label{sec:p4-constraints}
+We begin with an avoidance-witness lemma combining \textbf{T3(iii)} and Lemma~\ref{lem:ji-rho}.
+
+\begin{lemma}[Irreducible avoidance witness]\label{lem:p4-lemma0}
+For every $y \in K$ and every noncritical $u \in R := U \setminus K$, there exists $J \in \J(\F)$ with $y \in J$ and $u \notin J$.  Moreover, by $\rho_c(\F) \ge 3$, $J \cap K = \set{y}$ when $\abs{K} = 3$, and $J \cap K \in \set{\set{y}} \cup \set{e \in E(\F) : y \in e}$ when $\abs{K} = 4$.
+\end{lemma}
+
+\begin{proof}
+By \textbf{T3(iii)}, $y \in C_u$ and $u \notin C_u$.  Applying Lemma~\ref{lem:ji-rho}(1) to $C_u$ produces $J \in \J(\F)$ with $y \in J \subseteq C_u$, so $u \notin J$; the trace restriction follows from $\abs{J \cap K} \le \abs{K} - 2$.
+\end{proof}
+
+Write $c_2[p] := \abs{\mathrm{Cov}_2(\overline{\F}_p)}$ for the number of unordered pairs $\set{u, v} \subseteq R$ covered by at least one member of $\overline{\F}_p$ (equivalently avoided by at least one member of $\F_p$), and let $E_p := \mathrm{Cov}_2(\overline{\F}_p)$ be that set of pairs.  Write $p_2 := \binom{r}{2}$ and $\mathrm{ub}_3 := 1 + r + p_2$.
+
+\begin{proposition}[\textbf{G1}: Fiber domains, $t_{\mathrm{hi}}$ ceiling, and balance]\label{prop:p4-g1}
+All domain bounds, $t \in [2n - 1, t_{\mathrm{hi}}]$ (where $t_{\mathrm{hi}} = \lfloor((r+1)+7\mathrm{ub}_3)/2\rfloor$ for \texttt{K\_eq\_3} and $\lfloor(1+4(r+1)+11\mathrm{ub}_3)/2\rfloor$ for $\abs{K}=4$), and critical balance equations in \texttt{build\_minimal\_fulltop\_model} hold.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:p3-n35c}(1) and Proposition~\ref{prop:p3-n35b}(1), every fiber of weight $\ge s_{\mathrm{crit}} - 1$ has height $\le 3$, hence cardinality at most $\mathrm{ub}_3$; fibers of weight $1$ at $\abs{K} = 4$ have height $\le 2$, hence $\le r + 1$; at $\abs{K} = 3,\ r = 2$, no singletons (\textbf{T2}) forces $\F_0 \subseteq \set{R}$, so $z_0 \le 1$ (and for $r \ge 3$, $z_0 \le r + 1$ since $H(\F_0) \le 2$); at $\abs{K} = 4$, Lemma~\ref{lem:p2-n15d} gives $z_0 \le 1$; and $z_K \ge r + 1$ by \textbf{T3(ii)--(iii)}.  Summing $z_p$ gives $2t$ and the ceilings.
+\end{proof}
+
+\begin{proposition}[\textbf{G2}: Avoidance sums and Private-Pair Complete-Multipartite Lemma]\label{prop:p4-g2}
+In both orbits:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For $p = \varnothing$: $\Sigma_0 = 0$ at $\abs{K} = 3,\ r = 2$; $z_0 \ge 1 \implies \Sigma_0 \le r$ for $\abs{K} = 3,\ r \ge 3$ and $\Sigma_0 \le (r - 2)z_0$ for $\abs{K} = 4$.
+\item For weight-$1$ fibers at $\abs{K} = 4$ ($H \le 2$): $z_p = 1 \implies \Sigma_p \le r - 1$; $z_p = 2 \implies \Sigma_p \le 2r - 3$; and generally $\Sigma_p \le z_p r - (z_p - 1)^2$.
+\item For every fiber of weight $\ge s_{\mathrm{crit}} - 2$: $z_p = 1 \implies \Sigma_p = c_2[p] = 0$, $\Sigma_p \le \sigma_{\mathrm{ic}}(r, z_p)$ (or $\sigma_{\mathrm{top}}(r, z_K)$ at $p = K$), and $\Sigma_p \le z_p - 1 + c_2[p]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is Theorem~\ref{thm:p3-n35c}(2).  For~(2), when $z_p = 2$, write $\F_p = \set{A_1, A_2}$ with $A_1 \subsetneq A_2$; since $\F$ has no singletons and $\abs{A_1 \cap K} = 1$, $\abs{A_1 \cap R} \ge 1$ and $\abs{A_2 \cap R} \ge 2$, giving complements of sizes at most $r - 1$ and $r - 2$ summing to $\le 2r - 3$; general $z_p$ follows from $\Sigma_p \le (z_p - 1)m_0 + r$ ($m_0 \le r - z_p + 1$) in Theorem~\ref{thm:p2-k5}(4).
+For~(3), when $z_p = 1$, All-Pairs Full-Top forces the unique member to be $C_x$ (for $s_{\mathrm{crit}} - 2 \le \abs{p} \le s_{\mathrm{crit}} - 1$) or $U$, whose complement on $R$ is $\varnothing$.  All remaining upper bounds follow from Lemma~\ref{lem:p3-n35a} and Proposition~\ref{prop:p3-n35b}, except the \emph{Private-Pair Witness Bound} $\Sigma(\A) \le (z - 1) + c_2(\A)$ for any $H \le 3$ intersection-closed $\A \subseteq 2^R$ with $\varnothing \in \A$:
+
+For each $D \in \A$ with $\abs{D} \ge 2$, define its set of \emph{private pairs}
+\[
+Q(D) := \Bigl\{\set{u, v} \subseteq D : \nexists X \in \A \text{ with } \set{u, v} \subseteq X \subsetneq D\Bigr\},
+\]
+and let $G_D := (D, \binom{D}{2} \setminus Q(D))$ be the graph of pairs covered by maximal proper subsets $X \subsetneq D$ in $\A$.  If two distinct maximal nonempty proper subsets $X \neq Y \subsetneq D$ intersected, then $\varnothing \subsetneq (X \cap Y) \subsetneq X \subsetneq D$ would be a $4$-chain in $\A$, contradicting $H(\A) \le 3$.  Thus the maximal nonempty proper subsets $X_1, \dots, X_q \subsetneq D$ are pairwise vertex-disjoint on $D$, each of size $\abs{X_i} \le \abs{D} - 1$.  Consequently, the complement graph $(D, Q(D))$ is a \emph{complete multipartite graph} with parts $X_1, \dots, X_q$ together with one singleton part for each uncovered vertex of $D$ (at least two parts, since every part has size $\le \abs{D} - 1$).  Every vertex is adjacent to all vertices outside its part, so $(D, Q(D))$ is connected and $\abs{Q(D)} \ge \abs{D} - 1$ (which also holds trivially when $\abs{D} = 1$, giving $0 \ge 0$).  Because each pair $\set{u, v} \in \mathrm{Cov}_2(\A)$ is private only in the unique minimal set $D = \bigcap \set{A \in \A : \set{u, v} \subseteq A} \in \A$, summing over $D \in \A \setminus \set{\varnothing}$ yields $c_2(\A) \ge \sum_{D \neq \varnothing} (\abs{D} - 1) = \Sigma(\A) - (z - 1)$.
+\end{proof}
+
+\begin{proposition}[\textbf{G3}: Two-way Venn equalities, \texttt{prod35}, and $\abs{K} = 4$ inclusion--exclusion]\label{prop:p4-g3}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Whenever $A \in \F_p$ and $B \in \F_q$ both avoid $\set{u, v} \subseteq R$, $A \cup B \in \F_{p \cup q}$ avoids $\set{u, v}$, so $E_p \cap E_q \subseteq E_{p \cup q}$.  Evaluating $\1_{E_p} + \1_{E_q} \le 1 + \1_{E_{p \cup q}}$, $3\cdot \1_{E_{15}} + 1 \ge \sum_{t \in \set{7,11,13,14}} \1_{E_t}$, and $2\cdot \1_{E_t} + 1 \ge \sum_{\abs{w}=2, w \subsetneq t} \1_{E_w}$ over $\binom{R}{2}$ yields all \texttt{Cov\_2} inclusion--exclusion inequalities at $\abs{K} = 4$.
+\item When $\abs{K} = 3$, reverse inclusion $E_{\set{x, y}} \subseteq E_{\set{x}} \cap E_{\set{y}}$ (and $E_K \subseteq E_0 \cap E_1 \cap E_2$) also holds, establishing the exact $8$-region Venn decomposition of $c_2[1..7]$.
+\item When $\abs{K} = 3$, $(z_3 - 1)(z_5 - 1) \ge r$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is immediate from indicator bounds (checking all truth assignments).  For~(2), take any $\set{u, v} \in E_{\set{x, y}}$, witnessed by $A \in \F_{\set{x, y}}$ avoiding $\set{u, v}$.  By Lemma~\ref{lem:ji-rho}(1), there exists $J \in \J(\F)$ with $x \in J \subseteq A$.  Because $\rho_c(\F) \ge 3$ forces $\abs{J \cap K} \le 1$, we have $J \cap K = \set{x}$, so $J \in \F_{\set{x}}$ avoids $\set{u, v}$ and $\set{u, v} \in E_{\set{x}}$ (and symmetrically $E_{\set{y}}$; similarly for $E_K$).
+
+For~(3), fix any $u \in R$.  By Lemma~\ref{lem:p4-lemma0}, choose $J^{(0)}, J^{(1)}, J^{(2)} \in \J(\F)$ avoiding $u$ with $K$-traces $\set{0}, \set{1}, \set{2}$ respectively.  Then $J^{(0)} \cup J^{(1)} \in \F_3 \setminus \set{C_2}$ and $J^{(0)} \cup J^{(2)} \in \F_5 \setminus \set{C_1}$, so the union $Y_3(u)$ of all $u$-avoiding members of $\F_3$ lies in $\F_3 \setminus \set{C_2}$, and similarly $Y_5(u) \in \F_5 \setminus \set{C_1}$.  Every $J \in \J(\F)$ contained in $C_u \in \F_7$ satisfies $J \cap K \in \set{\varnothing, \set{0}, \set{1}, \set{2}}$ by $\rho_c \ge 3$.  If $J \cap K = \varnothing$, then $Y_3(u) \cup J \in \F_3$ still avoids $u$, so maximality of $Y_3(u)$ yields $J \subseteq Y_3(u)$; if $J \cap K = \set{i}$, taking union with $J^{(j)}$ ($j \neq i$) places $J$ inside $Y_3(u)$ or $Y_5(u)$.  Hence $C_u = Y_3(u) \cup Y_5(u)$.  By \textbf{T3(ii)}, $u \neq v \implies C_u \neq C_v \implies (Y_3(u), Y_5(u)) \neq (Y_3(v), Y_5(v))$, embedding $R$ injectively into $(\F_3 \setminus \set{C_2}) \times (\F_5 \setminus \set{C_1})$ and giving $r \le (z_3 - 1)(z_5 - 1)$.
+\end{proof}
+
+\begin{proposition}[\textbf{G4}: \texttt{N20(a)} and the three \texttt{N19(b)} quotient bounds at $\abs{K} = 4$]\label{prop:p4-g4}
+For $\abs{K} = 4$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item All $6$ edge pairs satisfy $z_{p \cup q} \ge z_p + z_q - r - 1$.
+\item In \texttt{K4\_Triangle}, $z_q \le z_{q \mid 8}$ for every $q \in \set{1, 2, 4}$.
+\item In \texttt{K4\_Star}, $z_1 \le z_{1 \mid q}$ for every $q \in \set{2, 4, 8}$, and $z_a \le z_{a \mid b} + z_{1 \mid a \mid b} - 1$ for all distinct leaves $a, b \in \set{2, 4, 8}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is Lemma~\ref{lem:p2-n20a}.  For~(2) and~(3), notice all inequalities hold trivially when the left-hand fiber size is $\le 1$ (since weights~$2$ and~$3$ have size $\ge 1$).  Assume $z_q \ge 2$ on the relevant weight-$1$ fiber $\F_q$ ($H(\F_q) \le 2$), let $M_q := \bigcup \F_q$, and write $\F_q \setminus \set{M_q} = \set{A_1, \dots, A_m}$ ($m = z_q - 1 \ge 1$).  Since $H(\F_q) \le 2$, the complements $D_i := M_q \setminus A_i \subseteq R$ are nonempty and pairwise disjoint; choose one representative $u_i \in D_i$ for each $i \in \set{1..m}$, so $u_i \notin A_i$ whereas $u_i \in D_i \subseteq A_j$ for all $j \neq i$ and $u_i \in M_q$.
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{\texttt{K4\_Triangle}, $z_q \le z_{q \mid 8}$:} By Lemma~\ref{lem:p4-lemma0}, pick $J_i \in \J(\F)$ with $8 \in J_i$ and $u_i \notin J_i$ ($i \in \set{1..m}$), plus $J_0 \in \J(\F)$ avoiding an arbitrary $u_0 \in R$ with $8 \in J_0$.  Because $8$ lies on no edge of $E(\F)$, all $J_i \cap K = \set{8}$.  Setting $\psi(A_i) := A_i \cup J_i \in \F_{q \mid 8}$ and $\psi(M_q) := M_q \cup J_0 \in \F_{q \mid 8}$, we have $u_i \notin \psi(A_i)$ while $u_i \in A_j \subseteq \psi(A_j)$ ($\forall j \neq i$) and $u_i \in M_q \subseteq \psi(M_q)$, giving $m + 1 = z_q$ distinct members of $\F_{q \mid 8}$.
+\item \emph{\texttt{K4\_Star}, $z_1 \le z_{1 \mid q}$:} Pick $J_i \in \J(\F)$ avoiding $u_i$ with $q \in J_i$ ($i \in \set{0..m}$).  Since $\set{1, q}$ is the only edge of $E(\F)$ containing $q$, $J_i \cap K \subseteq \set{1, q}$ and $q \in J_i$, so $\psi(A_i) := A_i \cup J_i \in \F_{1 \mid q}$ and $\psi(M_1) := M_1 \cup J_0 \in \F_{1 \mid q}$ give $m + 1 = z_1$ pairwise distinct members of $\F_{1 \mid q}$.
+\item \emph{\texttt{K4\_Star}, $z_a \le z_{a \mid b} + z_{1 \mid a \mid b} - 1$:} Let $c$ be the third leaf $\set{2, 4, 8} \setminus \set{a, b}$.  Pick $J_i \in \J(\F)$ avoiding $u_i$ with $b \in J_i$ ($i \in \set{1..m}$).  Since no leaf-leaf edges exist in $E(\F)$, $J_i \cap K \in \set{\set{b}, \set{1, b}}$, so $\psi(A_i) := A_i \cup J_i \in \F_{a \mid b} \disj \F_{1 \mid a \mid b}$ are pairwise distinct and all omit $u_i \in R$, hence none equals $C_c = U \setminus \set{c} \in \F_{1 \mid a \mid b}$.  For the top set $M_a$, \textbf{T4} gives $T_{1c} = U \setminus \set{1, c} \in \F_{a \mid b}$; applying Lemma~\ref{lem:ji-rho}(1) to $T_{1c}$ yields $J_b \in \J(\F)$ with $b \in J_b \subseteq T_{1c}$, forcing $J_b \cap K = \set{b}$ (no leaf-leaf edge).  Then $\psi(M_a) := M_a \cup J_b \in \F_{a \mid b}$ omits bit $1$, so $\psi(M_a) \neq C_c \in \F_{1 \mid a \mid b}$, while $u_i \in M_a \subseteq \psi(M_a)$ keeps $\psi(M_a)$ distinct from all $\psi(A_i)$.  Hence all $z_a$ images lie in $\F_{a \mid b} \disj (\F_{1 \mid a \mid b} \setminus \set{C_c})$.
+\end{itemize}
+\end{proof}
+
+\subsection{Exact dual-solver verification and \texorpdfstring{$6$}{6} soundness controls}\label{sec:p4-verification}
+To eliminate single-solver risk, all $68$ finite shards ($22$ shards for \texttt{K\_eq\_3}, $n = 5..26$; $23$ each for \texttt{K4\_Star} and \texttt{K4\_Triangle}, $n = 5..27$) are solved by two completely independent engines in \texttt{standalone\_height5\_audit.py}:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Deterministic single-threaded OR-Tools CP-SAT} (\texttt{num\_search\_workers=1}, \texttt{linearization\_level=2}), encoding the nonlinear tables $\sigma_{\mathrm{ic}}, \sigma_{\mathrm{top}}$, low-weight bounds via \texttt{AddElement}, and $(z_3 - 1)(z_5 - 1) \ge r$ via \texttt{AddMultiplicationEquality}.
+\item \emph{Independent pure Z3 \texttt{QF\_LIA}} (\texttt{verify\_pillar4\_z3\_qf\_lia\_shard}), replacing nonlinear table lookups with exact integer upper-convex-hull secant cuts (\texttt{verified\_upper\_hull}, checking $(x_2 - x_1)y \le (x_2 - x_1)y_1 + (y_2 - y_1)(x - x_1)$ across all domain points at runtime) and encoding $(z_3 - 1)(z_5 - 1) \ge r$ via the exact integer-equivalent finite \texttt{QF\_LIA} disjunction ($z_3, z_5 \ge 1,\ r \ge 1$):
+\[
+\bigvee_{a=1}^{r} \bigl(z_3 - 1 \ge a \;\land\; a(z_5 - 1) \ge r\bigr).
+\]
+\end{enumerate}
+
+To verify alignment between the mathematical definitions and the constraint model, Table~\ref{tab:controls} records all $6$ model-invoking soundness controls inside the \textbf{T0}, $H(\F) = 5$, separating, singleton-free, All-Pairs Full-Top, $d_{xy} \ge n-1$, distinct $C_u \in \F_K$ domain, and Table~\ref{tab:shards} summarizes the $68$-shard dual-solver audit (\texttt{certificates/pillar4\_68\_shards\_summary.csv}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Model-invoking soundness controls (\texttt{verify\_pillar4\_finite\_closure}). Controls 4a/4b pass the exact same Star family up to swapping coordinates $0 \leftrightarrow 1$.}
+\label{tab:controls}
+\begin{tabular}{@{}llrrrrll@{}}
+\toprule
+Control & Family Specification & $n$ & $\abs{\F}$ & $\rho_c$ & $\min d_{xy}$ & Model Invoked & Outcome \\
+\midrule
+1 (Positive) & Valid $\rho_c = 3$ \texttt{K\_eq\_3} witness & $7$ & $38$ & $3$ & $8$ & \texttt{K\_eq\_3} & \texttt{OPTIMAL} \\
+2 (Positive) & Valid $\rho_c = 3$ \texttt{K4\_Star} witness ($z_1 = 5$) & $8$ & $62$ & $3$ & $10$ & \texttt{K4\_Star} & \texttt{OPTIMAL} \\
+3 (Positive) & Valid $\rho_c = 3$ \texttt{K4\_Triangle} witness & $8$ & $64$ & $3$ & $12$ & \texttt{K4\_Triangle} & \texttt{OPTIMAL} \\
+4a (Wrong orbit) & $\rho_c = 3$ Star centered at bit $2$ ($z_1 = 4 > z_9 = 1$) & $8$ & $57$ & $3$ & $7$ & \texttt{K4\_Triangle} & \texttt{INFEASIBLE} \\
+4b (Relabeled 4a) & Same family after swapping bit $0 \leftrightarrow$ bit $1$ ($z_1 = 5$) & $8$ & $57$ & $3$ & $7$ & \texttt{K4\_Star} & \texttt{OPTIMAL} \\
+5 ($\rho_c = 1$ control) & Valid $d_{xy} \ge 6$ family violating $\rho_c \ge 3$ & $7$ & $19$ & $1$ & $6$ & \texttt{K\_eq\_3} & \texttt{INFEASIBLE} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Summary of the $68$ finite residual shards ($r = n - \abs{K} \le 23$, all $t \in [2n-1, t_{\mathrm{hi}}]$).}
+\label{tab:shards}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Orbit & $n$ Range & Shards & CP-SAT ($w=1$) & CP-SAT Time & Z3 \texttt{QF\_LIA} & Z3 Time \\
+\midrule
+\texttt{K\_eq\_3} & $5\dots 26$ & $22$ & $22/22$ \texttt{INFEASIBLE} & $0.9841\,\mathrm{s}$ & $22/22$ \texttt{unsat} & $0.4436\,\mathrm{s}$ \\
+\texttt{K4\_Star} & $5\dots 27$ & $23$ & $23/23$ \texttt{INFEASIBLE} & $5.0483\,\mathrm{s}$ & $23/23$ \texttt{unsat} & $4.0387\,\mathrm{s}$ \\
+\texttt{K4\_Triangle} & $5\dots 27$ & $23$ & $23/23$ \texttt{INFEASIBLE} & $4.7826\,\mathrm{s}$ & $23/23$ \texttt{unsat} & $2.6376\,\mathrm{s}$ \\
+\midrule
+Total & $5\dots 27$ & $68$ & $68/68$ \texttt{INFEASIBLE} & $10.8150\,\mathrm{s}$ & $68/68$ \texttt{unsat} & $7.1198\,\mathrm{s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main-height5}]
+By Propositions~\ref{prop:contract}, \ref{prop:p2-k6}, and \ref{prop:p4-orbits} together with Theorems~\ref{thm:p1-n34b}, \ref{thm:p2-k5}, and \ref{thm:p3-n35c}, any $5$-minimal counterexample must belong to one of the $68$ finite parameter shards $(n, \text{orbit})$ covered in Table~\ref{tab:shards}, all of which are certified empty for every $t \in \mathbb{N}$ by Propositions~\ref{prop:p4-g1}--\ref{prop:p4-g4} together with deterministic CP-SAT and independent Z3 \texttt{QF\_LIA}.  Hence no $5$-minimal counterexample exists, and Theorem~\ref{thm:main-height5} holds unconditionally.
+\end{proof}
+
+\section{Verification Architecture, Data Availability, and Disclosures}
+
+\subsection*{Reproducibility and Replication Package}
+The complete self-contained replication package (zero dependencies on any external theorem-proving codebase; requiring only Python~$\ge 3.10$, \texttt{sympy}, \texttt{z3-solver}, and \texttt{ortools}) is archived publicly on GitHub at
+\url{https://github.com/OvermanOu/frankl-height5-proof}
+and packaged for permanent archival on Zenodo.  Tested on Python~3.12.10, SymPy~1.14.0, Z3~5.1.0, and OR-Tools~9.15.6755 on Windows~11, running the standalone audit script \texttt{audit/standalone\_height5\_audit.py} completes all four pillars in under $26\,\mathrm{s}$ with zero warnings or timeouts, and \texttt{audit/generate\_evidence\_certificates.py} exports:
+\begin{itemize}[leftmargin=1.8em]
+\item \texttt{certificates/farkas\_certificates.json} ($20$ structurally bound Farkas certificates plus exact SymPy polynomial identities),
+\item \texttt{certificates/pillar3\_analytic\_table.json} ($r \in \set{4,5}$ exact \texttt{IC} table, $r \in \set{24..29}$ maxima, and $\rho_c \in \set{1,2}$ witnesses),
+\item \texttt{certificates/pillar4\_soundness\_controls.json} ($6$ explicit family bitmasks and CP-SAT verdicts),
+\item \texttt{certificates/pillar4\_68\_shards\_dual\_solver.json} and \texttt{pillar4\_68\_shards\_summary.csv} (per-shard branch/conflict counts and dual-solver runtimes),
+\item \texttt{certificates/SHA256SUMS.txt} and \texttt{certificates/environment\_manifest.json}.
+\end{itemize}
+
+\subsection*{Acknowledgments and Disclosure of AI and Computational Assistance}
+The author takes full responsibility for the mathematical statements, proofs, and software artifacts presented in this work.  During the research, automated theorem-exploration scripts, symbolic algebra checks (\texttt{SymPy}), SMT/CP-SAT constraint formulation and solving (\texttt{Z3} and \texttt{OR-Tools}), and adversarial proof-auditing workflows were assisted by AI language models (Gemini, Claude Opus, and GPT/Carbon-based mathematical refereeing iterations).  Every deductive claim in the manuscript was independently reconstructed line by line, purged of solver heuristics, and verified deterministically via the self-contained single-source dual-solver audit script included in the replication package.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bouchard}
+C.~Bouchard,
+\emph{An averaging result for union-closed families of sets},
+arXiv:2509.12537, 2025.
+
+\bibitem{BruhnSchaudt}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin. \textbf{31} (2015), 2043--2074,
+\href{https://doi.org/10.1007/s00373-014-1515-0}{doi:10.1007/s00373-014-1515-0}.
+
+\bibitem{Colbert}
+C.~H. Colbert,
+\emph{Chain conditions and optimal elements in generalized union-closed families of sets},
+Order \textbf{43} (2026), article~5,
+\href{https://doi.org/10.1007/s11083-025-09717-w}{doi:10.1007/s11083-025-09717-w}.
+
+\bibitem{CostaSadhu}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's $0.382709$ threshold for the union-closed sets conjecture},
+arXiv:2610.02295, 2026.
+
+\bibitem{Gilmer}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+arXiv:2211.09055, 2022.
+
+\bibitem{Hu}
+Y.~Hu,
+\emph{On the union-closed sets conjecture},
+Discrete Math. \textbf{346} (2023), 113430,
+\href{https://doi.org/10.1016/j.disc.2023.113430}{doi:10.1016/j.disc.2023.113430}.
+
+\bibitem{LoFaro}
+G.~Lo Faro,
+\emph{Union-closed sets conjecture: improved bounds},
+J. Combin. Math. Combin. Comput. \textbf{16} (1994), 97--102.
+
+\bibitem{NortonSarvate}
+R.~M. Norton and D.~G. Sarvate,
+\emph{A note of the union-closed sets conjecture},
+J. Austral. Math. Soc. Ser. A \textbf{55} (1993), 411--413,
+\href{https://doi.org/10.1017/S1446788700034133}{doi:10.1017/S1446788700034133}.
+
+\bibitem{Poonen}
+B.~Poonen,
+\emph{Union-closed families},
+J. Combin. Theory Ser. A \textbf{59} (1992), 253--268,
+\href{https://doi.org/10.1016/0097-3165(92)90068-6}{doi:10.1016/0097-3165(92)90068-6}.
+
+\bibitem{RobertsSimpson}
+I.~Roberts and J.~Simpson,
+\emph{A note on the union-closed sets conjecture},
+Australas. J. Combin. \textbf{47} (2010), 265--267.
+
+\bibitem{TianHeight}
+C.~Tian,
+\emph{Union-closed sets conjecture holds for height $H(\F) \le 3$ and $H(\F) \ge n - 1$},
+arXiv:2112.06659, 2021.
+
+\bibitem{Tian2026}
+C.~Tian,
+\emph{Frankl's union-closed sets conjecture: height four and structural reductions at height five},
+arXiv:2608.25147, 2026.
+
+\bibitem{Wang2026}
+Y.~Wang,
+\emph{The weighted union-set conjecture is false},
+arXiv:2609.25101, 2026.
+
+\end{thebibliography}
+
+\end{document}

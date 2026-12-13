@@ -1,0 +1,37 @@
+{
+  "title": "Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five (Manuscript & Dual-Solver Replication Package)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-13",
+  "description": "Complete self-contained proof and zero-dependency dual-solver replication package proving Frankl's union-closed sets conjecture for all nonempty finite union-closed families of poset height at most five (empty-set-free normalization, equivalent to height at most six with the empty set adjoined) across all universe sizes n and all family sizes |F|. Includes the compiled 19-page amsart manuscript and LaTeX source, standalone Python audit script (20 structurally bound SymPy Farkas certificates, single-source Z3 QF_NIA checks, asymptotic r >= 24 polynomial proofs, deterministic single-threaded CP-SAT 68/68 INFEASIBLE closure, independent pure Z3 QF_LIA 68/68 UNSAT cross-verification, and 6 model-invoking soundness controls), exported JSON/CSV certificates, and SHA-256 manifests.",
+  "creators": [
+    {
+      "name": "Ou, Overman",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "Frankl's conjecture",
+    "union-closed sets conjecture",
+    "poset height",
+    "combinatorics",
+    "Farkas certificate",
+    "formal verification",
+    "CP-SAT",
+    "Z3"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/OvermanOu/frankl-height5-proof",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "arXiv:2608.25147",
+      "relation": "references",
+      "scheme": "arxiv"
+    }
+  ]
+}

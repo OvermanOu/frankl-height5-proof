@@ -1,0 +1,5 @@
+# Verified reference environment: Python 3.12.10 on Windows 11 x64
+# Tested versions: sympy==1.14.0, z3==5.1.0, ortools==9.15.6755
+sympy>=1.12
+z3-solver>=4.12
+ortools>=9.8

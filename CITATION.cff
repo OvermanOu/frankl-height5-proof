@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or replication package, please cite it using the metadata below."
+type: software
+title: "Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five"
+version: "1.0.0"
+date-released: "2026-12-13"
+authors:
+  - family-names: "Ou"
+    given-names: "Overman"
+    email: "ad110158@gmail.com"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/OvermanOu/frankl-height5-proof"
+url: "https://github.com/OvermanOu/frankl-height5-proof"
+license: "MIT AND CC-BY-4.0"
+keywords:
+  - union-closed sets conjecture
+  - Frankl's conjecture
+  - poset height
+  - join-irreducible
+  - Farkas certificate
+  - Z3 SMT
+  - OR-Tools CP-SAT
+abstract: >-
+  Unconditional resolution and machine-verified dual-solver replication package
+  proving Frankl's union-closed sets conjecture for all finite union-closed
+  families of empty-set-free poset height at most five across all universe sizes
+  and all family sizes.
