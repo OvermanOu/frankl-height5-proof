@@ -6,12 +6,13 @@ This guide explains how any independent referee can reproduce and audit every ma
 
 ## 1. Software Requirements
 
-Only standard Python and three well-known open-source symbolic/constraint packages are required (no local helper libraries, no `src/` imports):
+Only standard Python, three well-known open-source symbolic/constraint packages, and (for formal kernel verification) standalone Lean 4 (`v4.36.0` with **zero** external Lake dependencies) are required (no local helper libraries, no `src/` imports):
 
 - Python `>= 3.10` (reference run tested on `Python 3.12.10`, Windows 11 x64)
 - `sympy>=1.12` (tested on `1.14.0`)
 - `z3-solver>=4.12` (tested on Z3 `5.1.0`)
 - `ortools>=9.8` (tested on `9.15.6755`)
+- Lean `4.36.0` (`leanprover/lean4:v4.36.0`, zero Mathlib download required)
 
 Install in a clean virtual environment:
 
@@ -23,10 +24,11 @@ python -m pip install -r requirements.txt
 
 ## 2. One-Command Complete Audit
 
-Run the self-contained audit script from the repository root:
+Run the self-contained audit script from the repository root and build the zero-dependency Lean 4 formalization:
 
 ```bash
 python audit/standalone_height5_audit.py
+cd lean && lake build
 ```
 
 Expected behavior (completes in ~24–26 seconds on a modern CPU):
@@ -52,7 +54,10 @@ python audit/generate_evidence_certificates.py
 | `certificates/pillar3_analytic_table.json` | Exact CP-SAT vs `sigma_h3_ic_ub` table ($r=4,5$), exact $r=24..29$ values, and bitmask realizations of `fam_rho1` and `fam_rho2` (Remark 5.3). |
 | `certificates/pillar4_soundness_controls.json` | Explicit integer bitmasks, `rho_c`, `min d_xy`, `zf` vectors, and CP-SAT verdicts for all `6` soundness controls (Section 6.3 Table 2). |
 | `certificates/pillar4_68_shards_dual_solver.json` | Full per-shard CP-SAT branch/conflict counts, Z3 `QF_LIA` hull-cut counts, and wall-clock timings for all `68` finite shards. |
+| `certificates/pillar4_68_shards_farkas_trees.json` | `414` exact pure-integer Branch-and-Bound Farkas leaf dual vectors covering all `68` shards (verified in Lean 4 kernel). |
 | `certificates/pillar4_68_shards_summary.csv` | Tabular CSV version of `pillar4_68_shards_dual_solver.json` (Section 6.3 Table 3). |
+| `lean/FranklHeight5/*.lean` | Standalone Lean 4 (`v4.36.0`, `0 sorry`, zero `native_decide`) formalization of Pillars 1--4 and 68-shard closure. |
+| `tools/export_pillar4_farkas_trees.py` | Standalone extractor exporting `pillar4_68_shards_farkas_trees.json` and `lean/FranklHeight5/Pillar4Certs.lean`. |
 | `certificates/SHA256SUMS.txt` | SHA-256 digests of all repository artifacts for tamper verification. |
 
 ---

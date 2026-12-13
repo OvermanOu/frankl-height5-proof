@@ -4,7 +4,8 @@ Dual License Notice
 Unless explicitly noted otherwise inside an individual file, this repository
 and replication package is licensed under the following terms:
 
-1. Software and Verification Scripts (`audit/*.py`, `tools/*.py`):
+1. Software, Lean 4 Formalization, and Verification Scripts (`audit/*.py`,
+   `tools/*.py`, `lean/**/*.lean`, `lean/lakefile.toml`, `lean/lean-toolchain`):
    Licensed under the MIT License (see Section A below).
 
 2. Manuscript, Documentation, and Certificate Datasets (`paper/*.tex`,
@@ -18,7 +19,7 @@ and replication package is licensed under the following terms:
 Section A — MIT License (Software & Verification Code)
 -------------------------------------------------------------------------------
 
-Copyright (c) 2026 Overman Ou
+Copyright (c) 2026 Jen-Hao Ou
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

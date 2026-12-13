@@ -1,14 +1,18 @@
 # Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25139966.svg)](https://doi.org/10.5281/zenodo.25139966)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](#license)
+[![Lean 4](https://img.shields.io/badge/Lean%204-v4.36.0%20(0%20sorry)-6f42c1.svg)](lean/FranklHeight5/Main.lean)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](requirements.txt)
 [![Dual-Solver Verified](https://img.shields.io/badge/Dual--Solver-SymPy%20%2B%20CP--SAT%20%2B%20Z3-2ea44f.svg)](audit/standalone_height5_audit.py)
 
-Complete proof and zero-dependency dual-solver replication package establishing Frankl's union-closed sets conjecture unconditionally for all finite union-closed families of poset height at most five (empty-set-free convention, $H(\mathcal{F}) \le 5 \implies \exists x \in \bigcup \mathcal{F}$ with $|\mathcal{F}_x| > |\mathcal{F}|/2$), or equivalently $H(\mathcal{A}) \le 6$ when $\varnothing \in \mathcal{A}$.
+Complete proof and zero-dependency dual-solver + Lean 4 replication package establishing Frankl's union-closed sets conjecture unconditionally for all finite union-closed families of poset height at most five (empty-set-free convention, $H(\mathcal{F}) \le 5 \implies \exists x \in \bigcup \mathcal{F}$ with $|\mathcal{F}_x| > |\mathcal{F}|/2$), or equivalently $H(\mathcal{A}) \le 6$ when $\varnothing \in \mathcal{A}$ and finite lattices of height at most six.
 
-- **Manuscript (PDF):** [paper/Frankl_Union_Closed_Height_Five.pdf](paper/Frankl_Union_Closed_Height_Five.pdf) (19 pages)
+- **Manuscript (PDF):** [paper/Frankl_Union_Closed_Height_Five.pdf](paper/Frankl_Union_Closed_Height_Five.pdf) (20 pages)
 - **LaTeX Source:** [paper/Frankl_Union_Closed_Height_Five.tex](paper/Frankl_Union_Closed_Height_Five.tex)
+- **Zero-Dependency Lean 4 Proof (`0 sorry`, zero `native_decide`):** [lean/FranklHeight5/Main.lean](lean/FranklHeight5/Main.lean)
 - **Standalone Audit Script (zero external `src/` imports):** [audit/standalone_height5_audit.py](audit/standalone_height5_audit.py)
+- **Zenodo Archive (DOI):** <https://doi.org/10.5281/zenodo.25139966>
 
 ---
 
@@ -33,19 +37,34 @@ Built strictly on discrete $0$-$1$ set-family arguments over Chenxiao Tian's emp
 frankl-height5-proof/
 ├── paper/
 │   ├── Frankl_Union_Closed_Height_Five.tex   # Journal-grade amsart LaTeX source
-│   └── Frankl_Union_Closed_Height_Five.pdf   # Compiled 19-page manuscript
+│   └── Frankl_Union_Closed_Height_Five.pdf   # Compiled 20-page manuscript
+├── lean/
+│   ├── lean-toolchain                        # leanprover/lean4:v4.36.0 (0 external deps)
+│   ├── lakefile.toml                         # Standalone Lake project (0 sorry, 0 native_decide)
+│   ├── FranklHeight5.lean                    # Root module importing all pillars
+│   └── FranklHeight5/
+│       ├── Basic.lean                        # Height-6 reduction & self-contained rho_c >= 3
+│       ├── OrbitsAndControls.lean            # 27/64 2K2-free orbits & 7 structural witnesses
+│       ├── Pillar1.lean                      # Nonfull extinction (11 Farkas identities + k=3 SAT)
+│       ├── Pillar2.lean                      # |K| >= 5 Full-Top extinction (zero WLOG)
+│       ├── Pillar3.lean                      # r >= 24 analytic + r in {24..29} kernel maxima
+│       ├── Pillar4Certs.lean                 # 414 pure-integer Farkas leaves across 68 shards
+│       ├── Pillar4.lean                      # Sparse trie/hull/prod35 soundness + 68-shard decide
+│       └── Main.lean                         # End-to-end 4-pillar theorem & height-6 corollary
 ├── audit/
 │   ├── standalone_height5_audit.py           # Zero-dependency self-contained 4-pillar audit
 │   └── generate_evidence_certificates.py     # Deterministic JSON/CSV certificate exporter
 ├── certificates/
-│   ├── environment_manifest.json             # Exact Python / SymPy / Z3 / OR-Tools versions
+│   ├── environment_manifest.json             # Exact Python / SymPy / Z3 / OR-Tools / Lean versions
 │   ├── farkas_certificates.json              # 20 structurally bound Farkas certificates + identities
 │   ├── pillar3_analytic_table.json           # r=4,5 exact IC table, r=24..29, rho_c=1,2 witnesses
 │   ├── pillar4_soundness_controls.json       # 6 T6+d_xy model-invoking witness bitmasks & verdicts
 │   ├── pillar4_68_shards_dual_solver.json    # Complete dual-solver trace for all 68 finite shards
+│   ├── pillar4_68_shards_farkas_trees.json   # 414 pure-integer Farkas leaf dual trees (68 shards)
 │   ├── pillar4_68_shards_summary.csv         # Compact CSV table of the 68 shards
 │   └── SHA256SUMS.txt                        # Cryptographic checksums for every repository artifact
 ├── tools/
+│   ├── export_pillar4_farkas_trees.py        # Extractor for 414-leaf Pillar 4 Farkas trees
 │   └── zenodo_deposit_draft.py               # Automated Zenodo pre-reserved DOI & draft uploader
 ├── CITATION.cff
 ├── LICENSE
@@ -64,13 +83,20 @@ pip install -r requirements.txt
 python audit/standalone_height5_audit.py
 ```
 
+To verify the zero-dependency Lean 4 formalization offline (requires only `elan` / Lean `v4.36.0`, no Mathlib download):
+
+```bash
+cd lean
+lake build
+```
+
 To regenerate all JSON/CSV evidence certificates from scratch:
 
 ```bash
 python audit/generate_evidence_certificates.py
 ```
 
-See [REPLICATION.md](REPLICATION.md) for theorem-to-code mapping, checksum verification, and Zenodo archival instructions.
+See [REPLICATION.md](REPLICATION.md) for theorem-to-code mapping, checksum verification, Lean 4 axiom checks, and Zenodo archival instructions.
 
 ---
 
@@ -80,10 +106,11 @@ If you use this proof or replication package, please cite:
 
 ```bibtex
 @misc{Ou2026FranklHeight5,
-  author       = {Ou, Overman},
+  author       = {Ou, Jen-Hao},
   title        = {Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five},
   year         = {2026},
   month        = dec,
+  doi          = {10.5281/zenodo.25139966},
   howpublished = {\url{https://github.com/OvermanOu/frankl-height5-proof}}
 }
 ```

@@ -1,0 +1,9 @@
+name = "FranklHeight5"
+version = "1.0.0"
+defaultTargets = ["FranklHeight5"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "FranklHeight5"

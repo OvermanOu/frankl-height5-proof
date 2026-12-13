@@ -1,12 +1,24 @@
 {
   "project": "Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five",
-  "author": "Overman Ou",
+  "author": "Jen-Hao Ou",
+  "orcid": "0009-0006-2540-8936",
+  "correspondence_email": "overmanou@ntu.edu.tw",
+  "zenodo_doi": "10.5281/zenodo.25139966",
   "python_version": "3.12.10",
   "platform": "Windows-11-10.0.26300-SP0",
   "sympy_version": "1.14.0",
   "z3_version": "5.1.0",
   "ortools_version": "9.15.6755",
   "standalone_audit_sha256": "5da16d2da03ec4f88372ce38d3ad1ffc96a0e1e658e6f91b9420a9442c2d3754",
+  "pillar4_farkas_trees_sha256": "1bec9bba341b82a5562109b4e9d7a36ffee6b94da3ba285372891927756521ed",
+  "lean_formalization": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "external_dependencies": 0,
+    "sorry_count": 0,
+    "native_decide_count": 0,
+    "pillar4_farkas_tree_shards": 68,
+    "pillar4_farkas_tree_leaves": 414
+  },
   "determinism_settings": {
     "cpsat_num_search_workers": 1,
     "cpsat_linearization_level": 2,
@@ -31,7 +43,7 @@
         60,
         108
       ],
-      "elapsed_sec": 0.4183
+      "elapsed_sec": 0.3527
     },
     "pillar2": {
       "verified": true,
@@ -42,7 +54,7 @@
         348,
         3652
       ],
-      "elapsed_sec": 1.2386
+      "elapsed_sec": 1.1699
     },
     "pillar3": {
       "verified": true,
@@ -54,7 +66,7 @@
         "28": -96,
         "29": -121
       },
-      "elapsed_sec": 0.3849
+      "elapsed_sec": 0.3474
     },
     "pillar4": {
       "verified": true,
@@ -62,8 +74,8 @@
       "shards_infeasible": 68,
       "z3_shards_unsat": 68,
       "soundness_controls": 6,
-      "elapsed_sec": 18.7617
+      "elapsed_sec": 17.7948
     },
-    "total_export_elapsed_sec": 39.8688
+    "total_export_elapsed_sec": 37.9093
   }
 }

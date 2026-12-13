@@ -6,9 +6,11 @@ version: "1.0.0"
 date-released: "2026-12-13"
 authors:
   - family-names: "Ou"
-    given-names: "Overman"
-    email: "ad110158@gmail.com"
+    given-names: "Jen-Hao"
+    email: "overmanou@ntu.edu.tw"
+    orcid: "https://orcid.org/0009-0006-2540-8936"
     affiliation: "Independent Researcher"
+doi: "10.5281/zenodo.25139966"
 repository-code: "https://github.com/OvermanOu/frankl-height5-proof"
 url: "https://github.com/OvermanOu/frankl-height5-proof"
 license: "MIT AND CC-BY-4.0"
@@ -18,10 +20,12 @@ keywords:
   - poset height
   - join-irreducible
   - Farkas certificate
+  - Lean 4
   - Z3 SMT
   - OR-Tools CP-SAT
 abstract: >-
-  Unconditional resolution and machine-verified dual-solver replication package
-  proving Frankl's union-closed sets conjecture for all finite union-closed
-  families of empty-set-free poset height at most five across all universe sizes
-  and all family sizes.
+  Unconditional resolution and machine-verified replication package (Python dual-solver
+  audit plus zero-dependency Lean 4 v4.36.0 formalization with zero sorry and 414 exact
+  integer Farkas leaf certificates) proving Frankl's union-closed sets conjecture for all
+  finite union-closed families of empty-set-free poset height at most five (and finite
+  lattices of height at most six) across all universe sizes and all family sizes.

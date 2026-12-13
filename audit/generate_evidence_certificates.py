@@ -429,16 +429,34 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(shard_rows)
 
+    farkas_trees_path = CERT_DIR / "pillar4_68_shards_farkas_trees.json"
+    farkas_trees_doc = json.loads(farkas_trees_path.read_text(encoding="utf-8"))
+    assert farkas_trees_doc["shard_count"] == 68
+    assert farkas_trees_doc["total_farkas_leaves"] == 414
+    farkas_trees_sha = hashlib.sha256(farkas_trees_path.read_bytes()).hexdigest()
+
     audit_sha = hashlib.sha256((AUDIT_DIR / "standalone_height5_audit.py").read_bytes()).hexdigest()
     manifest = {
         "project": "Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five",
-        "author": "Overman Ou",
+        "author": "Jen-Hao Ou",
+        "orcid": "0009-0006-2540-8936",
+        "correspondence_email": "overmanou@ntu.edu.tw",
+        "zenodo_doi": "10.5281/zenodo.25139966",
         "python_version": sys.version.split()[0],
         "platform": platform.platform(),
         "sympy_version": sp.__version__,
         "z3_version": z3.get_version_string(),
         "ortools_version": cp_model.__name__,
         "standalone_audit_sha256": audit_sha,
+        "pillar4_farkas_trees_sha256": farkas_trees_sha,
+        "lean_formalization": {
+            "toolchain": "leanprover/lean4:v4.36.0",
+            "external_dependencies": 0,
+            "sorry_count": 0,
+            "native_decide_count": 0,
+            "pillar4_farkas_tree_shards": int(farkas_trees_doc["shard_count"]),
+            "pillar4_farkas_tree_leaves": int(farkas_trees_doc["total_farkas_leaves"]),
+        },
         "determinism_settings": {
             "cpsat_num_search_workers": 1,
             "cpsat_linearization_level": 2,
