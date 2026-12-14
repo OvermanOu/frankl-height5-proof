@@ -90,9 +90,9 @@ sha256sum -c certificates/SHA256SUMS.txt
 
 ---
 
-## 5. Archiving & Pre-Reserving a Zenodo DOI
+## 5. Zenodo Permanent Archive & Deposit Tooling
 
-Deposit `25139966` (`10.5281/zenodo.25139966`) is staged as a pre-reserved Zenodo Draft (public DOI resolution activates upon final Zenodo publication). To refresh or create a draft deposit:
+The official release archive is permanently published on Zenodo under record `25139966` ([doi:10.5281/zenodo.25139966](https://doi.org/10.5281/zenodo.25139966)). To stage a future version or new draft deposit via the included uploader:
 
 1. Obtain a Zenodo personal access token with `deposit:write` and `deposit:actions` scopes at <https://zenodo.org/account/settings/applications/tokens/new/>.
 2. Run the draft uploader script (creates or updates an **unpublished Draft** deposit without publishing prematurely):

@@ -12,7 +12,7 @@ Complete proof and zero-dependency dual-solver + Lean 4 replication package esta
 - **LaTeX Source:** [paper/Frankl_Union_Closed_Height_Five.tex](paper/Frankl_Union_Closed_Height_Five.tex)
 - **Zero-Dependency End-to-End Lean 4 Proof (21 modules, `0 sorry`, 0 custom axioms, zero `native_decide`):** [lean/FranklHeight5/Main.lean](lean/FranklHeight5/Main.lean)
 - **Standalone Audit Script (zero external `src/` imports):** [audit/standalone_height5_audit.py](audit/standalone_height5_audit.py)
-- **Zenodo Pre-Reserved DOI (staged Draft `25139966`; activates upon publication):** <https://doi.org/10.5281/zenodo.25139966>
+- **Zenodo Permanent Archive (DOI):** [10.5281/zenodo.25139966](https://doi.org/10.5281/zenodo.25139966)
 
 ---
 
