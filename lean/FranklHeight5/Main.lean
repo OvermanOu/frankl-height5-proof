@@ -4,15 +4,17 @@ import FranklHeight5.Pillar1
 import FranklHeight5.Pillar2
 import FranklHeight5.Pillar3
 import FranklHeight5.Pillar4
+import FranklHeight5.Pillar4Bridge
 
 /-!
 # End-to-End Assembly of the Height-Five Frankl Proof
 
-This top-level module assembles the four pillars eliminating every branch of any
-hypothetical height-5 empty-set-free minimal counterexample `F`, together with
-the height-6 with-bottom reduction (`cor_frankl_height6_with_bottom`), the
-`rho_c(F) >= 3` join-cover bound, the 27/64 `2K_2`-free `K_4` orbit classification,
-and all 7 finite structural witness controls and 68 Pillar 4 kernel certificates.
+This top-level module provides the unconditional end-to-end formalization of
+Frankl's union-closed sets conjecture for empty-set-free height `<= 5` (`HeightAtMost F 5`)
+and height `<= 6` with bottom element (`0 in A`, `HeightAtMost A 6`), together with the
+self-contained height `<= 4` theorem (`tian_union_closed_height4`), the four-pillar
+elimination of minimal counterexamples, `rho_c(F) >= 3`, the 27/64 `2K_2`-free `K_4`
+orbit classification, and all 68 Pillar 4 kernel certificates.
 -/
 
 namespace FranklHeight5
@@ -80,8 +82,8 @@ inductive Height5CounterexampleBranch where
                  (mode = .K4_Triangle ∧ 5 ≤ n ∧ n ≤ 27))
       (hxlen : xs.length = match mode with | .K_eq_3 => 32 | _ => 44)
       (hsat : RowsSat (buildShardRows n mode) xs)
-      (hprod : mode = .K_eq_3 → ∀ r ≥ 1,
-        xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧ (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat r)
+      (hprod : mode = .K_eq_3 →
+        xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧ (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat (n - 3))
 
 /-- Main Extinction Theorem: every regime of a height-5 minimal counterexample
     is impossible across Pillars 1–4. -/
@@ -97,6 +99,52 @@ theorem thm_frankl_height5_no_minimal_counterexample (b : Height5CounterexampleB
     exact thm_pillar3_r_ge_24_extinction r a b S hr ha1 har hblo hbhi hS_nn hb0 hSab hquad htot
   | fullTopFiniteShard mode n xs hbounds hxlen hsat hprod =>
     exact thm_pillar4_all_68_shards_unsat mode n xs hbounds hxlen hsat hprod
+
+/-- Unconditional height-4 theorem (Tian's base theorem formalized directly from `Family`). -/
+theorem tian_union_closed_height4 (F : Family) (hnd : F.Nodup) (hne : F ≠ [])
+    (hno : EmptySetFree F) (huc : UnionClosed F) (hh : HeightAtMost F 4) :
+    HasStrictMajority F :=
+  thm_tian_height4 F hnd hne hno huc hh
+
+/-- Unconditional height-5 Frankl theorem for empty-set-free union-closed families. -/
+theorem frankl_union_closed_height5 (F : Family) (hnd : F.Nodup) (hne : F ≠ [])
+    (hno : EmptySetFree F) (huc : UnionClosed F) (hh : HeightAtMost F 5) :
+    HasStrictMajority F := by
+  exact Classical.byContradiction fun hnot => by
+    have hce : IsCounterexample 5 F := ⟨⟨hnd, hne, hno, huc⟩, hh, hnot⟩
+    obtain ⟨M, hM⟩ := exists_minimal_counterexample 5 F hce
+    exact thm_no_minimal_height5_counterexample M hM
+
+/-- Unconditional height-6 with-bottom Frankl theorem (`0 ∈ A` and `H(A) ≤ 6`). -/
+theorem frankl_union_closed_height6_with_bottom (A : Family) (hnd : A.Nodup)
+    (huc : UnionClosed A) (h0 : 0 ∈ A) (hne : ∃ m ∈ A, m ≠ 0) (hA : HeightAtMost A 6) :
+    HasMajority A := by
+  let F := A.filter (fun m => m != 0)
+  have hp := cor_height6_with_bottom_prep A hnd h0 hA
+  have hF_nd : F.Nodup := hnd.filter _
+  have hF_ne : F ≠ [] := by
+    obtain ⟨m, hmA, hm0⟩ := hne
+    intro hem
+    have hmF : m ∈ F := List.mem_filter.mpr ⟨hmA, bne_iff_ne.mpr hm0⟩
+    rw [hem] at hmF
+    cases hmF
+  have hF_uc : UnionClosed F := by
+    intro a ha b hb
+    have ha' := List.mem_filter.mp ha
+    have hb' := List.mem_filter.mp hb
+    have habA : (a ||| b) ∈ A := huc a ha'.1 b hb'.1
+    have ha0 : a ≠ 0 := bne_iff_ne.mp ha'.2
+    have hab0 : (a ||| b) ≠ 0 := fun hor => ha0 (by
+      apply Nat.eq_of_testBit_eq
+      intro x
+      have h1 := congrArg (fun n => n.testBit x) hor
+      rw [Nat.testBit_or, Nat.zero_testBit, Bool.or_eq_false_iff] at h1
+      rw [Nat.zero_testBit]
+      exact h1.1)
+    exact List.mem_filter.mpr ⟨habA, bne_iff_ne.mpr hab0⟩
+  have hstrict : HasStrictMajority F :=
+    frankl_union_closed_height5 F hF_nd hF_ne hp.1 hF_uc hp.2.2.1
+  exact cor_height6_with_bottom A hnd h0 hA hstrict
 
 /-- Height-6 with-bottom reduction: if `0 in A`, `H(A) <= 6`, and `A \ {0}`
     satisfies strict majority, then `A` has an element of frequency >= `|A| / 2`. -/
@@ -120,12 +168,11 @@ theorem thm_rho_c_ge_3_two (F : Family) (K t j1 j2 : Nat)
     (hnd : F.Nodup) (hF : UnionClosed F) (hno : EmptySetFree F) (hh : HeightAtMost F 5)
     (hlen : F.length = 2 * t) (hne : j1 ≠ j2)
     (hji1 : JoinIrreducible F j1) (hji2 : JoinIrreducible F j2)
-    (hj2_not_j1 : ¬ ∃ a ∈ F.erase j1, ∃ b ∈ F.erase j1, (a ||| b) = j2)
     (hK : ∀ x, memBit x K = true → freq F x = t)
     (hnonK : ∀ x, memBit x K = false → freq F x < t)
     (hcov : ∀ x, memBit x K = true → memBit x j1 = true ∨ memBit x j2 = true)
     (hred : HasStrictMajority ((F.erase j1).erase j2)) : False :=
-  lemma_rho_c_ge_3_two F K t j1 j2 hnd hF hno hh hlen hne hji1 hji2 hj2_not_j1 hK hnonK hcov hred
+  lemma_rho_c_ge_3_two F K t j1 j2 hnd hF hno hh hlen hne hji1 hji2 hK hnonK hcov hred
 
 /-- Exact `2K_2`-free two-orbit completeness on `K_4` (all 27/64 graphs embed into Star or Triangle). -/
 theorem prop_k4_two_orbit_completeness : checkTwoOrbitClassification = true :=

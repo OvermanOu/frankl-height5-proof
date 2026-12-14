@@ -8,11 +8,11 @@
 
 Complete proof and zero-dependency dual-solver + Lean 4 replication package establishing Frankl's union-closed sets conjecture unconditionally for all finite union-closed families of poset height at most five (empty-set-free convention, $H(\mathcal{F}) \le 5 \implies \exists x \in \bigcup \mathcal{F}$ with $|\mathcal{F}_x| > |\mathcal{F}|/2$), or equivalently $H(\mathcal{A}) \le 6$ when $\varnothing \in \mathcal{A}$ and finite lattices of height at most six.
 
-- **Manuscript (PDF):** [paper/Frankl_Union_Closed_Height_Five.pdf](paper/Frankl_Union_Closed_Height_Five.pdf) (20 pages)
+- **Manuscript (PDF):** [paper/Frankl_Union_Closed_Height_Five.pdf](paper/Frankl_Union_Closed_Height_Five.pdf) (21 pages)
 - **LaTeX Source:** [paper/Frankl_Union_Closed_Height_Five.tex](paper/Frankl_Union_Closed_Height_Five.tex)
-- **Zero-Dependency Lean 4 Proof (`0 sorry`, zero `native_decide`):** [lean/FranklHeight5/Main.lean](lean/FranklHeight5/Main.lean)
+- **Zero-Dependency End-to-End Lean 4 Proof (21 modules, `0 sorry`, 0 custom axioms, zero `native_decide`):** [lean/FranklHeight5/Main.lean](lean/FranklHeight5/Main.lean)
 - **Standalone Audit Script (zero external `src/` imports):** [audit/standalone_height5_audit.py](audit/standalone_height5_audit.py)
-- **Zenodo Archive (DOI):** <https://doi.org/10.5281/zenodo.25139966>
+- **Zenodo Pre-Reserved DOI (staged Draft `25139966`; activates upon publication):** <https://doi.org/10.5281/zenodo.25139966>
 
 ---
 
@@ -37,20 +37,33 @@ Built strictly on discrete $0$-$1$ set-family arguments over Chenxiao Tian's emp
 frankl-height5-proof/
 ├── paper/
 │   ├── Frankl_Union_Closed_Height_Five.tex   # Journal-grade amsart LaTeX source
-│   └── Frankl_Union_Closed_Height_Five.pdf   # Compiled 20-page manuscript
+│   └── Frankl_Union_Closed_Height_Five.pdf   # Compiled 21-page manuscript
 ├── lean/
 │   ├── lean-toolchain                        # leanprover/lean4:v4.36.0 (0 external deps)
 │   ├── lakefile.toml                         # Standalone Lake project (0 sorry, 0 native_decide)
-│   ├── FranklHeight5.lean                    # Root module importing all pillars
+│   ├── FranklHeight5.lean                    # Root module importing all 21 submodules
 │   └── FranklHeight5/
 │       ├── Basic.lean                        # Height-6 reduction & self-contained rho_c >= 3
+│       ├── SetMask.lean                      # Bitmask algebra, bipartite edge bound, relabeling
+│       ├── TianContract.lean                 # Unconditional height-4 base & T0-T4 contract
+│       ├── ICFiber.lean                      # Bar fibers, N35a/p0/private-pair/N35b lemmas
 │       ├── OrbitsAndControls.lean            # 27/64 2K2-free orbits & 7 structural witnesses
 │       ├── Pillar1.lean                      # Nonfull extinction (11 Farkas identities + k=3 SAT)
+│       ├── Pillar1Bridge.lean                # Nonfull dimensions, N21c (k>=4), N32a
+│       ├── Pillar1Freq.lean                  # 3-layer frequency identities & N34a collisions
+│       ├── Pillar1MinG.lean                  # Minimal nonfull pair all-FT & m=0 (N33a)
+│       ├── Pillar1Extinction.lean            # Prefix EQ induction -> thm_all_pairs_full_top
 │       ├── Pillar2.lean                      # |K| >= 5 Full-Top extinction (zero WLOG)
+│       ├── Pillar2Lemmas.lean                # Relabeling, fiber H<=2, 6-chains, N15d/n16b/N20a
+│       ├── Pillar2Bridge.lean                # Set-family bridge -> thm_k_eq_3_or_4
 │       ├── Pillar3.lean                      # r >= 24 analytic + r in {24..29} kernel maxima
+│       ├── Pillar3Bridge.lean                # Codim<=2 H<=3 fibers, K3 p0, -> thm_r_le_23
 │       ├── Pillar4Certs.lean                 # 414 pure-integer Farkas leaves across 68 shards
-│       ├── Pillar4.lean                      # Sparse trie/hull/prod35 soundness + 68-shard decide
-│       └── Main.lean                         # End-to-end 4-pillar theorem & height-6 corollary
+│       ├── Pillar4.lean                      # Sparse trie/hull/splitProd35 soundness + 68 shards
+│       ├── Pillar4Orbit.lean                 # 2K2-free relabeling into K_eq_3 / Star / Triangle
+│       ├── Pillar4Rows.lean                  # Complete G1-G4 set-family proofs (Venn/prod35/N19b)
+│       ├── Pillar4Bridge.lean                # Witness vector & RowsSat -> no minimal counterexample
+│       └── Main.lean                         # Unconditional height 4, 5, and 6 main theorems
 ├── audit/
 │   ├── standalone_height5_audit.py           # Zero-dependency self-contained 4-pillar audit
 │   └── generate_evidence_certificates.py     # Deterministic JSON/CSV certificate exporter
@@ -83,7 +96,7 @@ pip install -r requirements.txt
 python audit/standalone_height5_audit.py
 ```
 
-To verify the zero-dependency Lean 4 formalization offline (requires only `elan` / Lean `v4.36.0`, no Mathlib download):
+To verify the zero-dependency 21-module Lean 4 formalization offline (proving `tian_union_closed_height4`, `frankl_union_closed_height5`, and `frankl_union_closed_height6_with_bottom` directly from `Family := List Nat` with axioms strictly within `[propext, Classical.choice, Quot.sound]`, zero `sorry`, and zero `native_decide`):
 
 ```bash
 cd lean

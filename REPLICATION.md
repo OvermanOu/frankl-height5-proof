@@ -12,7 +12,7 @@ Only standard Python, three well-known open-source symbolic/constraint packages,
 - `sympy>=1.12` (tested on `1.14.0`)
 - `z3-solver>=4.12` (tested on Z3 `5.1.0`)
 - `ortools>=9.8` (tested on `9.15.6755`)
-- Lean `4.36.0` (`leanprover/lean4:v4.36.0`, zero Mathlib download required)
+- Lean `4.36.0` (`leanprover/lean4:v4.36.0`, zero Mathlib download required; 21 standalone modules)
 
 Install in a clean virtual environment:
 
@@ -24,11 +24,21 @@ python -m pip install -r requirements.txt
 
 ## 2. One-Command Complete Audit
 
-Run the self-contained audit script from the repository root and build the zero-dependency Lean 4 formalization:
+Run the self-contained audit script from the repository root and build the unconditional 21-module Lean 4 formalization:
 
 ```bash
 python audit/standalone_height5_audit.py
 cd lean && lake build
+```
+
+You can verify that the kernel axiom dependencies of all three unconditional main theorems lie strictly within the standard Lean core (`[propext, Classical.choice, Quot.sound]`, zero `sorry`, zero custom axioms, zero `native_decide`):
+
+```bash
+cd lean
+lake env lean -e 'import FranklHeight5.Main
+#print axioms FranklHeight5.tian_union_closed_height4
+#print axioms FranklHeight5.frankl_union_closed_height5
+#print axioms FranklHeight5.frankl_union_closed_height6_with_bottom'
 ```
 
 Expected behavior (completes in ~24–26 seconds on a modern CPU):
@@ -56,7 +66,7 @@ python audit/generate_evidence_certificates.py
 | `certificates/pillar4_68_shards_dual_solver.json` | Full per-shard CP-SAT branch/conflict counts, Z3 `QF_LIA` hull-cut counts, and wall-clock timings for all `68` finite shards. |
 | `certificates/pillar4_68_shards_farkas_trees.json` | `414` exact pure-integer Branch-and-Bound Farkas leaf dual vectors covering all `68` shards (verified in Lean 4 kernel). |
 | `certificates/pillar4_68_shards_summary.csv` | Tabular CSV version of `pillar4_68_shards_dual_solver.json` (Section 6.3 Table 3). |
-| `lean/FranklHeight5/*.lean` | Standalone Lean 4 (`v4.36.0`, `0 sorry`, zero `native_decide`) formalization of Pillars 1--4 and 68-shard closure. |
+| `lean/FranklHeight5/*.lean` | Unconditional 21-module standalone Lean 4 (`v4.36.0`, `0 sorry`, 0 custom axioms, zero `native_decide`) formalization of Tian's height-4 contract, Pillars 1--4 set-family bridges, 68-shard closure, and height-5 / height-6 main theorems. |
 | `tools/export_pillar4_farkas_trees.py` | Standalone extractor exporting `pillar4_68_shards_farkas_trees.json` and `lean/FranklHeight5/Pillar4Certs.lean`. |
 | `certificates/SHA256SUMS.txt` | SHA-256 digests of all repository artifacts for tamper verification. |
 
@@ -64,10 +74,12 @@ python audit/generate_evidence_certificates.py
 
 ## 4. Cryptographic Integrity Check
 
-Verify all checksums programmatically via Python:
+The repository includes `.gitattributes` enforcing LF (`\n`) line endings on all text files (and binary handling for PDF/ZIP assets) so cross-platform clones (including Windows with `core.autocrlf=true`) preserve byte-exact SHA-256 digests.
+
+Verify all checksums programmatically via Python (fails loudly on the first mismatch):
 
 ```bash
-python -c "import hashlib, pathlib; root=pathlib.Path('.'); [(_ for _ in [None] if hashlib.sha256((root/p).read_bytes()).hexdigest()==h) for line in (root/'certificates/SHA256SUMS.txt').read_text('utf-8').splitlines() if line.strip() for h, p in [line.split(None, 1)]]"
+python -c "import hashlib, pathlib; root=pathlib.Path('.'); entries=[l.split(None, 1) for l in (root/'certificates/SHA256SUMS.txt').read_text('utf-8').splitlines() if l.strip()]; assert all(hashlib.sha256((root/p).read_bytes()).hexdigest()==h for h, p in entries), 'Checksum mismatch!'; print(f'VERIFIED {len(entries)}/{len(entries)} files')"
 ```
 
 Or on Linux/macOS:
@@ -80,8 +92,10 @@ sha256sum -c certificates/SHA256SUMS.txt
 
 ## 5. Archiving & Pre-Reserving a Zenodo DOI
 
+Deposit `25139966` (`10.5281/zenodo.25139966`) is staged as a pre-reserved Zenodo Draft (public DOI resolution activates upon final Zenodo publication). To refresh or create a draft deposit:
+
 1. Obtain a Zenodo personal access token with `deposit:write` and `deposit:actions` scopes at <https://zenodo.org/account/settings/applications/tokens/new/>.
-2. Run the draft uploader script (creates a **Draft** deposit with an official pre-reserved DOI without publishing prematurely):
+2. Run the draft uploader script (creates or updates an **unpublished Draft** deposit without publishing prematurely):
 
 ```bash
 python tools/zenodo_deposit_draft.py --token YOUR_ZENODO_TOKEN --zip ../dist/frankl-height5-proof-zenodo-v1.0.0.zip

@@ -66,7 +66,7 @@ PILLAR2_LABELS = [
 
 def _write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _export_farkas_and_run_p1_p2() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
@@ -425,7 +425,7 @@ def main() -> None:
 
     csv_path = CERT_DIR / "pillar4_68_shards_summary.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=list(shard_rows[0].keys()))
+        writer = csv.DictWriter(fh, fieldnames=list(shard_rows[0].keys()), lineterminator="\n")
         writer.writeheader()
         writer.writerows(shard_rows)
 
@@ -451,9 +451,16 @@ def main() -> None:
         "pillar4_farkas_trees_sha256": farkas_trees_sha,
         "lean_formalization": {
             "toolchain": "leanprover/lean4:v4.36.0",
+            "module_count": 21,
             "external_dependencies": 0,
             "sorry_count": 0,
+            "custom_axiom_count": 0,
             "native_decide_count": 0,
+            "unconditional_theorems": [
+                "tian_union_closed_height4",
+                "frankl_union_closed_height5",
+                "frankl_union_closed_height6_with_bottom",
+            ],
             "pillar4_farkas_tree_shards": int(farkas_trees_doc["shard_count"]),
             "pillar4_farkas_tree_leaves": int(farkas_trees_doc["total_farkas_leaves"]),
         },

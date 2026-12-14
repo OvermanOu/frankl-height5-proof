@@ -485,23 +485,23 @@ def checkLeaf (numVars : Nat) (trie : RowTrie) (weights : List (Nat × Int)) : B
   !weights.isEmpty && checkLeafAux trie (List.replicate numVars 0) 0 weights
 
 mutual
-  def checkTree (numVars : Nat) (trie : RowTrie) (nextIdx : Nat) : CertTree → Bool
+  def checkTree (expectedR numVars : Nat) (trie : RowTrie) (nextIdx : Nat) : CertTree → Bool
     | .leaf weights => checkLeaf numVars trie weights
     | .splitVar j b l r =>
       (j < numVars) &&
-      checkTree numVars (trieInsert 12 nextIdx (rowLe [(j, 1)] b) trie) (nextIdx + 1) l &&
-      checkTree numVars (trieInsert 12 nextIdx (rowLe [(j, -1)] (-(b + 1))) trie) (nextIdx + 1) r
+      checkTree expectedR numVars (trieInsert 12 nextIdx (rowLe [(j, 1)] b) trie) (nextIdx + 1) l &&
+      checkTree expectedR numVars (trieInsert 12 nextIdx (rowLe [(j, -1)] (-(b + 1))) trie) (nextIdx + 1) r
     | .splitProd35 r branches =>
-      (numVars == 32) && (r ≥ 1) && (branches.length == r) &&
-      checkProd35Branches r trie nextIdx 1 branches
+      (numVars == 32) && (r == expectedR) && (r ≥ 1) && (branches.length == r) &&
+      checkProd35Branches expectedR r trie nextIdx 1 branches
 
-  def checkProd35Branches (r : Nat) (trie : RowTrie) (nextIdx aNat : Nat) : List CertTree → Bool
+  def checkProd35Branches (expectedR r : Nat) (trie : RowTrie) (nextIdx aNat : Nat) : List CertTree → Bool
     | [] => aNat == r + 1
     | br :: rest =>
       let a : Int := Int.ofNat aNat
       let tr1 := trieInsert 12 nextIdx (rowLe [(4, -1)] (-(a + 1))) trie
       let tr2 := trieInsert 12 (nextIdx + 1) (rowLe [(6, -a)] (-(Int.ofNat r + a))) tr1
-      checkTree 32 tr2 (nextIdx + 2) br && checkProd35Branches r trie nextIdx (aNat + 1) rest
+      checkTree expectedR 32 tr2 (nextIdx + 2) br && checkProd35Branches expectedR r trie nextIdx (aNat + 1) rest
 end
 
 /-! ## Soundness Proofs (`0 sorry`, zero `native_decide`) -/
@@ -734,13 +734,13 @@ theorem prod35_branch_exists (r : Nat) (xs : List Int)
   · refine ⟨fun p hp => by simp only [rowLe, List.mem_cons, List.not_mem_nil, or_false] at hp; rw [hp]; omega, ?_⟩
     simp only [rowLe, evalSparse]; grind
 
-theorem checkProd35Branches_mem (r : Nat) (trie : RowTrie) (nextIdx aNat idx : Nat) (branches : List CertTree)
+theorem checkProd35Branches_mem (expectedR r : Nat) (trie : RowTrie) (nextIdx aNat idx : Nat) (branches : List CertTree)
     (hge : aNat ≤ idx) (hlt : idx < aNat + branches.length)
-    (hchk : checkProd35Branches r trie nextIdx aNat branches = true) :
+    (hchk : checkProd35Branches expectedR r trie nextIdx aNat branches = true) :
     ∃ br ∈ branches,
       let tr1 := trieInsert 12 nextIdx (rowLe [(4, -1)] (-(Int.ofNat idx + 1))) trie
       let tr2 := trieInsert 12 (nextIdx + 1) (rowLe [(6, -Int.ofNat idx)] (-(Int.ofNat r + Int.ofNat idx))) tr1
-      checkTree 32 tr2 (nextIdx + 2) br = true := by
+      checkTree expectedR 32 tr2 (nextIdx + 2) br = true := by
   induction branches generalizing aNat with
   | nil => simp at hlt; omega
   | cons b0 bt ih =>
@@ -750,11 +750,11 @@ theorem checkProd35Branches_mem (r : Nat) (trie : RowTrie) (nextIdx aNat idx : N
     · obtain ⟨br, hmem, hbc⟩ := ih (aNat + 1) (by omega) (by simp at hlt; omega) hchk.2
       exact ⟨br, List.mem_cons_of_mem b0 hmem, hbc⟩
 
-theorem checkTree_sound (tree : CertTree) (numVars : Nat) (trie : RowTrie) (nextIdx : Nat) (xs : List Int)
+theorem checkTree_sound (expectedR : Nat) (tree : CertTree) (numVars : Nat) (trie : RowTrie) (nextIdx : Nat) (xs : List Int)
     (hxlen : xs.length = numVars) (hsat : TrieSat xs trie)
-    (hp35 : numVars = 32 → ∀ r ≥ 1, xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧
-      (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat r)
-    (hchk : checkTree numVars trie nextIdx tree = true) : False := by
+    (hp35 : numVars = 32 → xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧
+      (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat expectedR)
+    (hchk : checkTree expectedR numVars trie nextIdx tree = true) : False := by
   match tree with
   | .leaf weights =>
     exact checkLeaf_sound numVars trie weights xs hxlen hsat hchk
@@ -765,27 +765,28 @@ theorem checkTree_sound (tree : CertTree) (numVars : Nat) (trie : RowTrie) (next
     · have hrs : RowSat (rowLe [(j, 1)] b) xs := by
         refine ⟨fun p hp => by simp only [rowLe, List.mem_cons, List.not_mem_nil, or_false] at hp; rw [hp]; omega, ?_⟩
         simp only [rowLe, evalSparse]; grind
-      exact checkTree_sound l numVars _ (nextIdx + 1) xs hxlen
+      exact checkTree_sound expectedR l numVars _ (nextIdx + 1) xs hxlen
         (trieInsert_sat 12 nextIdx _ trie xs hsat hrs) hp35 hchk.1.2
     · have hrs : RowSat (rowLe [(j, -1)] (-(b + 1))) xs := by
         refine ⟨fun p hp => by simp only [rowLe, List.mem_cons, List.not_mem_nil, or_false] at hp; rw [hp]; omega, ?_⟩
         simp only [rowLe, evalSparse]; grind
-      exact checkTree_sound r numVars _ (nextIdx + 1) xs hxlen
+      exact checkTree_sound expectedR r numVars _ (nextIdx + 1) xs hxlen
         (trieInsert_sat 12 nextIdx _ trie xs hsat hrs) hp35 hchk.2
   | .splitProd35 r branches =>
     simp only [checkTree, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hchk
-    obtain ⟨⟨⟨hnv, hr1⟩, hlen⟩, hbr⟩ := hchk
+    obtain ⟨⟨⟨⟨hnv, hrex⟩, hr1⟩, hlen⟩, hbr⟩ := hchk
     subst hnv
-    obtain ⟨hz3, hz5, hprod⟩ := hp35 rfl r hr1
+    subst hrex
+    obtain ⟨hz3, hz5, hprod⟩ := hp35 rfl
     obtain ⟨aNat, ha1, _, ha_sat1, ha_sat2⟩ := prod35_branch_exists r xs hr1 hxlen hz3 hz5 hprod
-    obtain ⟨br, hmem_br, hbr_chk⟩ := checkProd35Branches_mem r trie nextIdx 1 aNat branches ha1 (by omega) hbr
+    obtain ⟨br, hmem_br, hbr_chk⟩ := checkProd35Branches_mem r r trie nextIdx 1 aNat branches ha1 (by omega) hbr
     have hsat1 := trieInsert_sat 12 nextIdx _ trie xs hsat ha_sat1
     have hsat2 := trieInsert_sat 12 (nextIdx + 1) _ _ xs hsat1 ha_sat2
     have _hlt_sz : sizeOf br < sizeOf (CertTree.splitProd35 r branches) := by
       have h1 := List.sizeOf_lt_of_mem hmem_br
       simp only [CertTree.splitProd35.sizeOf_spec]
       omega
-    exact checkTree_sound br 32 _ (nextIdx + 2) xs hxlen hsat2 hp35 hbr_chk
+    exact checkTree_sound r br 32 _ (nextIdx + 2) xs hxlen hsat2 hp35 hbr_chk
 termination_by sizeOf tree
 
 theorem secantDominatesAll_sound (pts : List (Int × Int))
@@ -913,7 +914,7 @@ theorem sigmaTopFiberUbFast_eq_sigmaTopFiberUb (r z : Nat)
 def checkShardEntry (mode : P4Orbit) (entry : Nat × CertTree) : Bool :=
   let nv := match mode with | .K_eq_3 => 32 | _ => 44
   let bt := buildRowTrie (buildShardRows entry.1 mode)
-  checkTree nv bt.1 bt.2 entry.2
+  checkTree (entry.1 - 3) nv bt.1 bt.2 entry.2
 
 theorem listAllTakeDrop {α : Type} (L : List α) (k : Nat) (p : α → Bool)
     (ht : (L.take k).all p = true) (hd : (L.drop k).all p = true) : L.all p = true := by
@@ -1019,8 +1020,8 @@ theorem thm_pillar4_all_68_shards_unsat
                (mode = .K4_Triangle ∧ 5 ≤ n ∧ n ≤ 27))
     (hxlen : xs.length = match mode with | .K_eq_3 => 32 | _ => 44)
     (hsat : RowsSat (buildShardRows n mode) xs)
-    (hprod : mode = .K_eq_3 → ∀ r ≥ 1,
-      xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧ (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat r) :
+    (hprod : mode = .K_eq_3 →
+      xs.getD 4 0 ≥ 1 ∧ xs.getD 6 0 ≥ 1 ∧ (xs.getD 4 0 - 1) * (xs.getD 6 0 - 1) ≥ Int.ofNat (n - 3)) :
     False := by
   have hmem_of_range : ∀ (L : List (Nat × CertTree)) (k len m : Nat),
       L.map Prod.fst = List.range' k len → k ≤ m → m < k + len → ∃ t, (m, t) ∈ L := by
@@ -1035,14 +1036,14 @@ theorem thm_pillar4_all_68_shards_unsat
   · obtain ⟨t, ht⟩ := hmem_of_range k3Certs 5 22 n pillar4_shard_ranges_complete.1 hn5 (by omega)
     have hchk := (List.all_eq_true.mp pillar4_k3_all_22_verified) (n, t) ht
     dsimp only [checkShardEntry] at hchk
-    exact checkTree_sound t 32 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun _ => hprod rfl) hchk
+    exact checkTree_sound (n - 3) t 32 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun _ => hprod rfl) hchk
   · obtain ⟨t, ht⟩ := hmem_of_range k4StarCerts 5 23 n pillar4_shard_ranges_complete.2.1 hn5 (by omega)
     have hchk := (List.all_eq_true.mp pillar4_k4_star_all_23_verified) (n, t) ht
     dsimp only [checkShardEntry] at hchk
-    exact checkTree_sound t 44 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun h => by cases h) hchk
+    exact checkTree_sound (n - 3) t 44 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun h => by cases h) hchk
   · obtain ⟨t, ht⟩ := hmem_of_range k4TriCerts 5 23 n pillar4_shard_ranges_complete.2.2 hn5 (by omega)
     have hchk := (List.all_eq_true.mp pillar4_k4_tri_all_23_verified) (n, t) ht
     dsimp only [checkShardEntry] at hchk
-    exact checkTree_sound t 44 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun h => by cases h) hchk
+    exact checkTree_sound (n - 3) t 44 _ _ xs hxlen (buildRowTrie_sat _ xs hsat) (fun h => by cases h) hchk
 
 end FranklHeight5

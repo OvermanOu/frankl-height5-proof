@@ -73,7 +73,7 @@ The proof proceeds by eliminating every conceivable $5$-minimal counterexample a
 \item \emph{Nonfull extinction (all $n, t$):} A global induction along a frequency-ordered prefix proves that no $5$-minimal counterexample admits a nonfull critical pair, forcing every critical pair to be Full-Top ($T_{xy} = U \setminus \set{x,y}$).  The algebraic steps are certified by $11$ structurally bound SymPy Farkas identities shared single-source with Z3 \texttt{QF\_NIA} and formalized in Lean~4.
 \item \emph{Large critical set extinction ($\abs{K} \ge 5$, all $n, t$):} All-Pairs Full-Top families with $\abs{K} \ge 6$ or $\abs{K} = 5$ are excluded across all $r = n - \abs{K} \ge 0$ via exhaustive structurally bound SymPy Farkas identities ($7$ cases for $\abs{K} \ge 6$ and $3$ cases plus a $30$-pair sandwich identity and quartic closure for $\abs{K} = 5$), requiring no solver black-box trust and discharged in Lean~4.
 \item \emph{Asymptotic extinction ($r \ge 24$, $\abs{K} \in \set{3,4}$, all $t$):} A universal $r^2/16$ surplus law for height-$3$ intersection-closed fibers, a Cauchy--Schwarz linear-hypergraph bound on the top fiber driven by a self-contained proof that the critical join-cover number satisfies $\rho_c(\F) \ge 3$, and an exact zero-excess cancellation between weights $1$ and $3$ eliminate all $r \ge 24$ (with $r \ge 30$ closed symbolically and $r \in \set{24,\dots,29}$ verified in the Lean~4 kernel).
-\item \emph{Two-orbit classification and finite closure ($r \le 23$):} All $\abs{K} = 4$ configurations without a $2K_2$ join-irreducible matching embed into two orbits (\texttt{K4\_Star} and \texttt{K4\_Triangle}).  Together with \texttt{K\_eq\_3}, all $68$ finite residual shards ($n \le 26$ or $n \le 27$) are proven infeasible across all $t$ deterministically by single-threaded OR-Tools CP-SAT, independently verified \texttt{UNSAT} in pure Z3 \texttt{QF\_LIA}, and checked in the zero-dependency Lean~4 (\texttt{v4.36.0}, \texttt{0 sorry}, zero \texttt{native\_decide}) kernel via $414$ exact pure-integer Branch-and-Bound Farkas leaf certificates, audited by $6$ model-invoking soundness controls.
+\item \emph{Two-orbit classification and finite closure ($r \le 23$):} All $\abs{K} = 4$ configurations without a $2K_2$ join-irreducible matching embed into two orbits (\texttt{K4\_Star} and \texttt{K4\_Triangle}).  Together with \texttt{K\_eq\_3}, all $68$ finite residual shards ($n \le 26$ or $n \le 27$) are proven infeasible across all $t$ deterministically by single-threaded OR-Tools CP-SAT, independently verified \texttt{UNSAT} in pure Z3 \texttt{QF\_LIA}, and checked in the zero-dependency Lean~4 (\texttt{v4.36.0}, \texttt{0 sorry}, zero custom axioms, zero \texttt{native\_decide}) kernel via $414$ exact pure-integer Branch-and-Bound Farkas leaf certificates, audited by $6$ model-invoking soundness controls.  Across $21$ standalone Lean~4 modules, the full combinatorial bridge from finite set families (\texttt{Family := List Nat}) to all four pillars is formalized end-to-end as the unconditional theorems \texttt{tian\_union\_closed\_height4}, \texttt{frankl\_union\_closed\_height5}, and \texttt{frankl\_union\_closed\_height6\_with\_bottom}.
 \end{enumerate}
 \end{abstract}
 
@@ -116,7 +116,7 @@ For~(2), map each $x \in L$ to $A(x) := \set{j \in J(L) : j \not\le x} \subseteq
 \subsection*{Related Contemporaneous Work}
 Following Tian's height-four resolution and height-five structural reductions~\cite{Tian2026}, three contemporaneous preprints appeared on the \texttt{aiXiv} preprint server in late~2026 addressing height-five union-closed families via distinct mechanisms.  Wang~\cite{WangHeight5} and Shimizu~\cite{ShimizuHeight5} bypass Tian's critical-pair/fiber dichotomy by propagating universal coatoms $C_a = U \setminus \set{a}$ under coordinate-deletion projections $\pi_p(\F)$ and single-majority trimming (with Shimizu providing a Lean~4 formalization of that projection route).  Rehwaldt~\cite{RehwaldtHeight5} analyzes global minimum join-irreducible covers $c \in \set{3, 4, 5}$ via meet-irreducible upper-cover locking, rational LP duals, and finite family-size bridges ($m \le 107$).
 
-The present work offers a completely independent third proof architecture that confronts Tian's critical-pair and critical-fiber branches directly: eliminating all nonfull pairs across arbitrary $n$ and $t$ via frequency-prefix induction (Pillar~1), eliminating $\abs{K} \ge 5$ All-Pairs Full-Top algebraically via Farkas duals and a $30$-pair sandwich identity (Pillar~2), isolating the $r^2/16$ height-$3$ intersection-closed surplus law together with the load-bearing $\rho_c \ge 3$ top-fiber linear-hypergraph bound for $r \ge 24$ (Pillar~3), and closing the remaining $68$ $2K_2$-free two-orbit shards through independent single-threaded CP-SAT, pure Z3 \texttt{QF\_LIA}, and kernel-verified $414$-leaf integer Farkas trees in zero-dependency Lean~4 (Pillar~4).
+The present work offers a completely independent third proof architecture that confronts Tian's critical-pair and critical-fiber branches directly: eliminating all nonfull pairs across arbitrary $n$ and $t$ via frequency-prefix induction (Pillar~1), eliminating $\abs{K} \ge 5$ All-Pairs Full-Top algebraically via Farkas duals and a $30$-pair sandwich identity (Pillar~2), isolating the $r^2/16$ height-$3$ intersection-closed surplus law together with the load-bearing $\rho_c \ge 3$ top-fiber linear-hypergraph bound for $r \ge 24$ (Pillar~3), and closing the remaining $68$ $2K_2$-free two-orbit shards through independent single-threaded CP-SAT, pure Z3 \texttt{QF\_LIA}, and kernel-verified $414$-leaf integer Farkas trees in zero-dependency Lean~4 (Pillar~4), backed by an unconditional $21$-module Lean~4 formalization directly over finite bitmask set families.
 
 \subsection*{Overview of the Four-Pillar Proof}
 Because Tian~\cite{Tian2026} already resolved $H(\F) \le 4$, any counterexample to Theorem~\ref{thm:main-height5} of minimum $\abs{\F}$ and subject to that minimum $n = \abs{U}$ has $H(\F) = 5$, $\abs{\F} = 2t$ even, critical coordinate set $K := \set{x \in U : f(x) = t}$ of size $\abs{K} \ge 3$, and $t \ge 2n - 1$.  Note an important economy in our proof architecture: although~\cite{Tian2026} proves $3 \le \rho_c(\F) \le 4$ by excluding $\rho_c \ge 5$ via a global $260$-line convexity argument, our proof requires \emph{only the elementary lower bound $\rho_c(\F) \ge 3$}, for which we include a short, self-contained four-line proof directly from minimality (Lemma~\ref{lem:ji-rho}).  Likewise, we do not invoke the five-cover exclusion theorem or the coordinate-deletion projection inequality (\cite[Proposition~5.3]{Tian2026}) anywhere in Pillars~1--4.
@@ -673,8 +673,28 @@ To eliminate single-solver risk, all $68$ finite shards ($22$ shards for \texttt
 \[
 \bigvee_{a=1}^{r} \bigl(z_3 - 1 \ge a \;\land\; a(z_5 - 1) \ge r\bigr).
 \]
-\item \emph{Pure-integer Farkas certificate trees in Lean~4} (\texttt{tools/export\_pillar4\_farkas\_trees.py}), exporting $414$ explicit exact integer Farkas dual leaves across all $68$ shards (\texttt{275} leaves via algebraic \texttt{prod35} branching for \texttt{K\_eq\_3}, \texttt{62} for \texttt{K4\_Star}, and \texttt{77} for \texttt{K4\_Triangle}) into \texttt{certificates/pillar4\_68\_shards\_farkas\_trees.json} and \texttt{lean/FranklHeight5/Pillar4Certs.lean}, all verified in the Lean~4 kernel (\texttt{by decide}, zero \texttt{native\_decide}) inside \texttt{lean/FranklHeight5/Pillar4.lean}.
+\item \emph{Pure-integer Farkas certificate trees and unconditional end-to-end Lean~4 bridge} (\texttt{tools/export\_pillar4\_farkas\_trees.py} and \texttt{lean/FranklHeight5/}), exporting $414$ explicit exact integer Farkas dual leaves across all $68$ shards (\texttt{275} leaves via algebraic \texttt{prod35} branching for \texttt{K\_eq\_3}, \texttt{62} for \texttt{K4\_Star}, and \texttt{77} for \texttt{K4\_Triangle}) into \texttt{certificates/pillar4\_68\_shards\_farkas\_trees.json} and \texttt{Pillar4Certs.lean}, verified in the Lean~4 kernel (\texttt{by decide}, zero \texttt{native\_decide}) inside \texttt{Pillar4.lean} (with \texttt{splitProd35} explicitly checking $r = n - 3$), and connected back to arbitrary canonical set families in \texttt{Pillar4Orbit.lean}, \texttt{Pillar4Rows.lean}, and \texttt{Pillar4Bridge.lean} (Table~\ref{tab:p4-row-bridge}).
 \end{enumerate}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Explicit correspondence between \texttt{buildShardRows}, mathematical constraints \textbf{G1--G4}, and Lean~4 bridge theorems.}
+\label{tab:p4-row-bridge}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.29\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\texttt{buildShardRows} Block & Mathematical Property & Lean~4 Set-Family Bridge Theorem \\
+\midrule
+\texttt{r0}, \texttt{r1} & \textbf{G1}: $t \in [2n-1, t_{\mathrm{hi}}]$ and fiber card bounds & \texttt{lem\_p4\_t\_bounds}, \texttt{lem\_p4\_fiber\_bounds} \\
+\texttt{rBalSum}, \texttt{rBalBits}, \texttt{rAvoid} & \textbf{G1} balance and global $r t \le \sum_p \Sigma_p$ & \texttt{lem\_p4\_balance} \\
+\texttt{rFibers} ($p=0$, wt-$1$, $\text{codim} \le 2$) & \textbf{G2}: $p=0$, $H \le 2$, $H \le 3$ hulls, $c_2$ \& private pairs & \texttt{lem\_p4\_fiber\_cuts}, \texttt{secantDominatesAll\_sound} \\
+\texttt{rOrbit} (\texttt{K\_eq\_3}) \& \texttt{splitProd35} & \textbf{G3}: $8$-region Venn and $(z_3-1)(z_5-1) \ge n - 3$ & \texttt{lem\_p4\_k3\_venn\_and\_prod35} \\
+\texttt{rOrbit} (\texttt{K4\_Star} / \texttt{K4\_Triangle}) & \textbf{G3} (\texttt{Cov\_2} IE) and \textbf{G4} (\texttt{N20(a)}, \texttt{N19(b)}) & \texttt{lem\_p4\_k4\_venn}, \texttt{lem\_p4\_k4\_n20a\_and\_n19b} \\
+Full conjunction & Unconditional satisfaction of all $7$ row blocks & \texttt{canonical\_rows\_sat}, \texttt{thm\_no\_minimal\_height5\_counterexample} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 To verify alignment between the mathematical definitions and the constraint model, Table~\ref{tab:controls} records all $6$ model-invoking soundness controls inside the \textbf{T0}, $H(\F) = 5$, separating, singleton-free, All-Pairs Full-Top, $d_{xy} \ge n-1$, distinct $C_u \in \F_K$ domain, and Table~\ref{tab:shards} summarizes the $68$-shard dual-solver audit (\texttt{certificates/pillar4\_68\_shards\_summary.csv}).
 
@@ -717,7 +737,7 @@ Total & $5\dots 27$ & $68$ & $68/68$ \texttt{INFEASIBLE} & $10.8150\,\mathrm{s}$
 \end{table}
 
 \begin{proof}[Completion of Theorem~\ref{thm:main-height5}]
-By Propositions~\ref{prop:contract}, \ref{prop:p2-k6}, and \ref{prop:p4-orbits} together with Theorems~\ref{thm:p1-n34b}, \ref{thm:p2-k5}, and \ref{thm:p3-n35c}, any $5$-minimal counterexample must belong to one of the $68$ finite parameter shards $(n, \text{orbit})$ covered in Table~\ref{tab:shards}, all of which are certified empty for every $t \in \mathbb{N}$ by Propositions~\ref{prop:p4-g1}--\ref{prop:p4-g4} together with deterministic CP-SAT and independent Z3 \texttt{QF\_LIA}.  Hence no $5$-minimal counterexample exists, and Theorem~\ref{thm:main-height5} holds unconditionally.
+By Propositions~\ref{prop:contract}, \ref{prop:p2-k6}, and \ref{prop:p4-orbits} together with Theorems~\ref{thm:p1-n34b}, \ref{thm:p2-k5}, and \ref{thm:p3-n35c}, any $5$-minimal counterexample must belong to one of the $68$ finite parameter shards $(n, \text{orbit})$ covered in Table~\ref{tab:shards}, all of which are certified empty for every $t \in \mathbb{N}$ by Propositions~\ref{prop:p4-g1}--\ref{prop:p4-g4} together with deterministic CP-SAT, independent Z3 \texttt{QF\_LIA}, and the end-to-end kernel-verified Lean~4 bridge in Table~\ref{tab:p4-row-bridge} (\texttt{frankl\_union\_closed\_height5}).  Hence no $5$-minimal counterexample exists, and Theorem~\ref{thm:main-height5} holds unconditionally.
 \end{proof}
 
 \section{Verification Architecture, Data Availability, and Disclosures}
@@ -725,7 +745,7 @@ By Propositions~\ref{prop:contract}, \ref{prop:p2-k6}, and \ref{prop:p4-orbits} 
 \subsection*{Reproducibility and Replication Package}
 The complete self-contained replication package (zero dependencies on any external theorem-proving or Lean library; requiring only Python~$\ge 3.10$, \texttt{sympy}, \texttt{z3-solver}, and \texttt{ortools} for the Python dual-solver audit, plus standard Lean~4 \texttt{v4.36.0} with zero external Lake dependencies for the formal verification) is archived publicly on GitHub at
 \url{https://github.com/OvermanOu/frankl-height5-proof}
-and permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.25139966}{doi:10.5281/zenodo.25139966}.  Tested on Python~3.12.10, SymPy~1.14.0, Z3~5.1.0, and OR-Tools~9.15.6755 on Windows~11, running \texttt{audit/standalone\_height5\_audit.py} completes all four pillars in under $26\,\mathrm{s}$ with zero warnings or timeouts, and \texttt{audit/generate\_evidence\_certificates.py} exports:
+and pre-reserved on Zenodo under \href{https://doi.org/10.5281/zenodo.25139966}{doi:10.5281/zenodo.25139966} (staged deposit~ID~\texttt{25139966}; public DOI resolution activates upon final Zenodo publication).  Tested on Python~3.12.10, SymPy~1.14.0, Z3~5.1.0, and OR-Tools~9.15.6755 on Windows~11, running \texttt{audit/standalone\_height5\_audit.py} completes all four pillars in under $26\,\mathrm{s}$ with zero warnings or timeouts, and \texttt{audit/generate\_evidence\_certificates.py} exports:
 \begin{itemize}[leftmargin=1.8em]
 \item \texttt{certificates/farkas\_certificates.json} ($20$ structurally bound Farkas certificates plus exact SymPy polynomial identities),
 \item \texttt{certificates/pillar3\_analytic\_table.json} ($r \in \set{4,5}$ exact \texttt{IC} table, $r \in \set{24..29}$ maxima, and $\rho_c \in \set{1,2}$ witnesses),
@@ -735,26 +755,28 @@ and permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.25139
 \item \texttt{certificates/SHA256SUMS.txt} and \texttt{certificates/environment\_manifest.json}.
 \end{itemize}
 
-\subsection*{Zero-Dependency Lean 4 Formalization}
-Every combinatorial foundation, algebraic Farkas identity, $2K_2$-free orbit classification, concrete soundness witness, asymptotic $r \ge 24$ cancellation and kernel evaluation, and all $68$ Pillar~4 finite shards are mechanically verified in standalone Lean~4 (\texttt{leanprover/lean4:v4.36.0}) inside \texttt{lean/FranklHeight5/} with zero external packages (no Mathlib download), \texttt{0}~\texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide} (using pure kernel \texttt{decide}, \texttt{omega}, and \texttt{grind}):
+\subsection*{Zero-Dependency End-to-End Lean 4 Formalization}
+Across $21$ standalone modules in \texttt{lean/FranklHeight5/} (Table~\ref{tab:lean-modules}), both Tian's height-four theorem and structural reductions (\textbf{T0--T4}) and the entire four-pillar height-five resolution are mechanically verified end-to-end directly over finite bitmask set families (\texttt{Family := List Nat}) in standalone Lean~4 (\texttt{leanprover/lean4:v4.36.0}) with zero external packages (no Mathlib download), \texttt{0}~\texttt{sorry}, zero custom axioms (kernel \texttt{\#print axioms} strictly within \texttt{[propext, Classical.choice, Quot.sound]}), and zero \texttt{native\_decide} (using pure kernel \texttt{decide}, \texttt{omega}, and \texttt{grind}):
 
 \begin{table}[ht]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Zero-dependency Lean~4 (\texttt{v4.36.0}) verification modules in \texttt{lean/FranklHeight5/}.}
+\caption{Zero-dependency Lean~4 (\texttt{v4.36.0}) verification modules ($21$ modules in \texttt{lean/FranklHeight5/}).}
 \label{tab:lean-modules}
-\begin{tabular}{@{}lp{0.66\textwidth}@{}}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.61\textwidth}@{}}
 \toprule
-Module & Mechanically Verified Statements \\
+Module(s) & Mechanically Verified Statements \\
 \midrule
-\texttt{Basic.lean} & Corollary~\ref{cor:height6-bottom}(1) height reduction; Lemma~\ref{lem:ji-rho}(2) self-contained proof of $\rho_c(\F) \ge 3$ \\
-\texttt{OrbitsAndControls.lean} & Proposition~\ref{prop:p4-orbits} ($27/64$ $2K_2$-free $K_4$ subgraphs) and all $7$ structural witnesses \\
-\texttt{Pillar1.lean} & All $11$ Pillar~1 Farkas closures, $k=3$ \texttt{SAT} witness, and Theorem~\ref{thm:p1-n34b} induction \\
-\texttt{Pillar2.lean} & Zero-WLOG Proposition~\ref{prop:p2-k6} ($7$ cases) and Theorem~\ref{thm:p2-k5} (sandwich + quartic) \\
-\texttt{Pillar3.lean} & Lemma~\ref{lem:p3-n35a} ($r^2/16$), $r \ge 30$ concavity/polynomials, $r \in \set{24..29}$ exact maxima, Theorem~\ref{thm:p3-n35c} \\
-\texttt{Pillar4Certs.lean}, \texttt{Pillar4.lean} & Soundness of sparse trie/hull/\texttt{prod35} checkers and kernel verification of all $68$ shards ($414$ leaves) \\
-\texttt{Main.lean} & End-to-end four-pillar assembly and \texttt{cor\_frankl\_height6\_with\_bottom} \\
+\texttt{Basic.lean}, \texttt{SetMask.lean} & Height-$6$ with-bottom reduction, self-contained $\rho_c \ge 3$, bitmask algebra, bipartite edge bound, Cauchy--Schwarz, relabeling \\
+\texttt{TianContract.lean} & Unconditional height-$4$ base theorem (\texttt{thm\_tian\_height4}) and structural contract \textbf{T0--T4}, \texttt{lem\_ji\_decomp}, \texttt{lem\_rho\_c\_ge\_3} \\
+\texttt{ICFiber.lean} & Fiber reversal (\texttt{barFamily}), global avoidance lower bound, $H \le 2$ \& $H \le 3$ (\texttt{lem\_p3\_n35a\_bound}), \texttt{lem\_private\_pair\_bound}, \texttt{prop\_p3\_n35b} \\
+\texttt{Pillar1.lean}, \texttt{Pillar1\{Bridge,Freq,MinG,Extinction\}.lean} & $11$ Farkas identities, $k=3$ \texttt{SAT} witness, frequency-prefix induction, and unconditional \texttt{thm\_all\_pairs\_full\_top} \\
+\texttt{Pillar2.lean}, \texttt{Pillar2\{Lemmas,Bridge\}.lean} & Zero-WLOG $\abs{K} \ge 6$ \& $\abs{K}=5$ extinction and set-family bridge \texttt{thm\_k\_eq\_3\_or\_4} \\
+\texttt{Pillar3.lean}, \texttt{Pillar3Bridge.lean} & Analytic $r \ge 30$ \& $r \in \set{24..29}$ extinction and bridge \texttt{thm\_r\_le\_23} \\
+\texttt{OrbitsAndControls.lean}, \texttt{Pillar4Certs.lean}, \texttt{Pillar4.lean} & $27/64$ $2K_2$-free $K_4$ orbits, $7$ controls, soundness of sparse trie/hull/\texttt{splitProd35} ($r = n - 3$), all $68$ shards ($414$ leaves) \\
+\texttt{Pillar4\{Orbit,Rows,Bridge\}.lean} & Canonical orbit relabeling, complete \textbf{G1--G4} set-family proofs (\texttt{canonical\_rows\_sat}), \texttt{thm\_no\_minimal\_height5\_counterexample} \\
+\texttt{Main.lean} & Unconditional \texttt{tian\_union\_closed\_height4}, \texttt{frankl\_union\_closed\_height5}, \texttt{frankl\_union\_closed\_height6\_with\_bottom} \\
 \bottomrule
 \end{tabular}
 \end{table}

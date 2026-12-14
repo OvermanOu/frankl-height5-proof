@@ -261,20 +261,15 @@ theorem lemma_rho_c_ge_3_two (F : Family) (K t j1 j2 : Nat)
     (hnd : F.Nodup) (hF : UnionClosed F) (hno : EmptySetFree F) (hh : HeightAtMost F 5)
     (hlen : F.length = 2 * t) (hne : j1 ≠ j2)
     (hji1 : JoinIrreducible F j1) (hji2 : JoinIrreducible F j2)
-    (hj2_not_j1 : ¬ ∃ a ∈ F.erase j1, ∃ b ∈ F.erase j1, (a ||| b) = j2)
     (hK : ∀ x, memBit x K = true → freq F x = t)
     (hnonK : ∀ x, memBit x K = false → freq F x < t)
     (hcov : ∀ x, memBit x K = true → memBit x j1 = true ∨ memBit x j2 = true)
     (hred : HasStrictMajority ((F.erase j1).erase j2)) : False := by
   have hpr1 := erase_ji_preserves F j1 hnd hF hno hh hji1
   have hj2_mem : j2 ∈ F.erase j1 := (mem_erase_iff_of_nodup hnd).mpr ⟨hne.symm, hji2.1⟩
-  have hj2_ji : JoinIrreducible (F.erase j1) j2 := by
-    refine ⟨hj2_mem, ?_⟩
-    intro a ha b hb hab
-    by_cases hres : a = j2 ∨ b = j2
-    · exact hres
-    · exfalso
-      exact hj2_not_j1 ⟨a, ha, b, hb, hab⟩
+  have hj2_ji : JoinIrreducible (F.erase j1) j2 :=
+    ⟨hj2_mem, fun a ha b hb hab =>
+      hji2.2 a ((mem_erase_iff_of_nodup hnd).mp ha).2 b ((mem_erase_iff_of_nodup hnd).mp hb).2 hab⟩
   have _hpr2 := erase_ji_preserves (F.erase j1) j2 hpr1.1 hpr1.2.1 hpr1.2.2.1 hpr1.2.2.2.1 hj2_ji
   have hlen1 : (F.erase j1).length + 1 = 2 * t := by
     have := length_erase_add_one hji1.1

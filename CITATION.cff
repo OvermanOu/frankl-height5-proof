@@ -3,7 +3,7 @@ message: "If you use this manuscript or replication package, please cite it usin
 type: software
 title: "Frankl's Union-Closed Sets Conjecture for Families of Height at Most Five"
 version: "1.0.0"
-date-released: "2026-12-13"
+date-released: "2026-12-14"
 authors:
   - family-names: "Ou"
     given-names: "Jen-Hao"
@@ -25,7 +25,8 @@ keywords:
   - OR-Tools CP-SAT
 abstract: >-
   Unconditional resolution and machine-verified replication package (Python dual-solver
-  audit plus zero-dependency Lean 4 v4.36.0 formalization with zero sorry and 414 exact
-  integer Farkas leaf certificates) proving Frankl's union-closed sets conjecture for all
-  finite union-closed families of empty-set-free poset height at most five (and finite
-  lattices of height at most six) across all universe sizes and all family sizes.
+  audit plus 21-module zero-dependency Lean 4 v4.36.0 end-to-end formalization with zero
+  sorry, zero custom axioms, and 414 exact integer Farkas leaf certificates) proving
+  Frankl's union-closed sets conjecture for all finite union-closed families of
+  empty-set-free poset height at most five (and finite lattices of height at most six)
+  across all universe sizes and all family sizes.

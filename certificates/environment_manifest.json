@@ -10,12 +10,19 @@
   "z3_version": "5.1.0",
   "ortools_version": "9.15.6755",
   "standalone_audit_sha256": "5da16d2da03ec4f88372ce38d3ad1ffc96a0e1e658e6f91b9420a9442c2d3754",
-  "pillar4_farkas_trees_sha256": "1bec9bba341b82a5562109b4e9d7a36ffee6b94da3ba285372891927756521ed",
+  "pillar4_farkas_trees_sha256": "c0438a50bf0b00a5ddd64f188538797a2e0e6476e450b2f090fc697d0042e6bd",
   "lean_formalization": {
     "toolchain": "leanprover/lean4:v4.36.0",
+    "module_count": 21,
     "external_dependencies": 0,
     "sorry_count": 0,
+    "custom_axiom_count": 0,
     "native_decide_count": 0,
+    "unconditional_theorems": [
+      "tian_union_closed_height4",
+      "frankl_union_closed_height5",
+      "frankl_union_closed_height6_with_bottom"
+    ],
     "pillar4_farkas_tree_shards": 68,
     "pillar4_farkas_tree_leaves": 414
   },
@@ -43,7 +50,7 @@
         60,
         108
       ],
-      "elapsed_sec": 0.3527
+      "elapsed_sec": 0.3827
     },
     "pillar2": {
       "verified": true,
@@ -54,7 +61,7 @@
         348,
         3652
       ],
-      "elapsed_sec": 1.1699
+      "elapsed_sec": 1.5083
     },
     "pillar3": {
       "verified": true,
@@ -66,7 +73,7 @@
         "28": -96,
         "29": -121
       },
-      "elapsed_sec": 0.3474
+      "elapsed_sec": 0.4443
     },
     "pillar4": {
       "verified": true,
@@ -74,8 +81,8 @@
       "shards_infeasible": 68,
       "z3_shards_unsat": 68,
       "soundness_controls": 6,
-      "elapsed_sec": 17.7948
+      "elapsed_sec": 21.616
     },
-    "total_export_elapsed_sec": 37.9093
+    "total_export_elapsed_sec": 45.992
   }
 }
